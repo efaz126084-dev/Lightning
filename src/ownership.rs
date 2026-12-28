@@ -416,7 +416,7 @@ pub fn check(function: &Function) -> Vec<OwnershipError> {
             push_error(
                 &mut errors,
                 &mut seen_errors,
-                format!("use of moved value `{}`", token.text),
+                format!("Ownership error: Value was already used or moved. Create a copy or reuse before moving. `{}`", token.text),
                 absolute_span(function, token.span),
                 patch,
             );
@@ -725,7 +725,7 @@ fn is_string_fn(tokens: &[Token], index: usize) -> bool {
         token.text.as_str(),
         // vec_set/vec_free are copy-handle builtins too -- `v` stays
         // usable after `vec_set(v, ...)` / `vec_free(v)` argument passing,
-        // so never report a false "use of moved value" for them.
+        // so never report a false "Ownership error: Value was already used or moved. Create a copy or reuse before moving." for them.
         "str_concat" | "str_len" | "str_eq" | "str_print_id" | "str_print_with_num"
  | "str_from_int" | "vec_new" | "tensor_new" | "vec_set" | "vec_free"
  | "vec_get" | "vec_len" | "vec_push" | "vec_sum"

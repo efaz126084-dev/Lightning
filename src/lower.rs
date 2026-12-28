@@ -1834,7 +1834,7 @@ fn lower_stmt_inner(
             p += 1; // region name
         }
         if toks.get(p).map(|x| x.text.as_str()) != Some("{") {
-            return Err("expected `{` after `region` name".into());
+            return Err("Region names cannot contain spaces. Use an underscore instead (e.g., 'region bank_balance {')".into());
         }
         let close = matching_brace(toks, p).ok_or("unterminated region body")?;
         l.region_scopes.push(Vec::new());

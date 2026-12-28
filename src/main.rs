@@ -353,7 +353,7 @@ fn enforce_immutability_and_safety(source: &str) -> Result<(), String> {
                 if let Some(&decl_line) = immut_vars.get(lhs) {
                     if !mut_vars.contains(lhs) {
                         return Err(format!(
-                            "error[E0384]: cannot assign twice to immutable variable `{}` (declared at line {}, reassigned at line {})\n  help: consider making this binding mutable: `let mut {}`",
+                            "error[E0384]: Cannot modify an immutable variable. Declare it with 'let mut' instead. `{}` (declared at line {}, reassigned at line {})\n  help: consider making this binding mutable: `let mut {}`",
                             lhs, decl_line, idx + 1, lhs
                         ));
                     }
