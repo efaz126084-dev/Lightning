@@ -160,7 +160,7 @@ func main() {
         let p7_qtm = prove_quantum_unitarity(6400, 3600, 10000);
         let p8_phy = prove_universal_physics_laws(1000, 1000, 299000000, 14);
         let pred_y = discover_and_prove_cubic_law(3, 5, 11, 21);
-        let p9_law = if pred_y == 35 { 1 } else { 0 };
+        let mut p9_law = 0; if pred_y == 35 { p9_law = 1; }
 
         let ai_attn = ternary_transformer_attention_block(5, 1, 2);
         let omega_seal = compute_omega_proof_seal(p1_cat + p2_ind + p3_smt, p4_alg + p5_top + p6_hes, p7_qtm + p8_phy + p9_law);
