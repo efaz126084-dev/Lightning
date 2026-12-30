@@ -58,16 +58,12 @@ func ternary_sign(v: i64) -> i64 {
 
 @pure @determinism
 func reduce_4d_direct(phi: i64, xy: i64, zt: i64) -> i64 {
-    let x = xy / 10;
-    let y = xy % 10;
-    let z = zt / 10;
-    let t = zt % 10;
-    let mut res = x + y + z + t;
-    if phi == 2 { res = (x * y) + (z * t); }
-    if phi == 3 { res = x * y * z * t; }
-    if phi == 4 { res = (x * x) + (y * y) + (z * z) + (t * t); }
-    if phi == 5 { res = (x * x) + (y * y) + (z * z) - (t * t); }
-    if phi == 6 { res = bitwise_xor(x, y) + bitwise_xor(z, t); }
+    let mut res = (xy / 10) + (xy % 10) + (zt / 10) + (zt % 10);
+    if phi == 2 { res = ((xy / 10) * (xy % 10)) + ((zt / 10) * (zt % 10)); }
+    if phi == 3 { res = (xy / 10) * (xy % 10) * (zt / 10) * (zt % 10); }
+    if phi == 4 { res = ((xy / 10) * (xy / 10)) + ((xy % 10) * (xy % 10)) + ((zt / 10) * (zt / 10)) + ((zt % 10) * (zt % 10)); }
+    if phi == 5 { res = ((xy / 10) * (xy / 10)) + ((xy % 10) * (xy % 10)) + ((zt / 10) * (zt / 10)) - ((zt % 10) * (zt % 10)); }
+    if phi == 6 { res = bitwise_xor(xy / 10, xy % 10) + bitwise_xor(zt / 10, zt % 10); }
     if phi == 7 { res = abs_i64((xy / 10) - (xy % 10)) + abs_i64((zt / 10) - (zt % 10)); }
     if phi == 8 { res = max_i64(max_i64(xy / 10, xy % 10), max_i64(zt / 10, zt % 10)); }
     res
