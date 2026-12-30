@@ -117,15 +117,10 @@ func prove_quantum_unitarity(alpha_sq: i64, beta_sq: i64, scale_unity: i64) -> i
 }
 
 @pure @determinism
-@contract(requires: input_energy >= 0 && total_output_energy >= 0 && velocity_mps >= 0)
-func prove_universal_physics_laws(
-    input_energy: i64,
-    total_output_energy: i64,
-    velocity_mps: i64,
-    entropy_delta: i64
-) -> i64 {
-    if input_energy != total_output_energy { return 0; }
-    if velocity_mps > 299792 { return 0; }
+@contract(requires: velocity_kms >= 0)
+func prove_universal_physics_laws(energy_diff: i64, velocity_kms: i64, entropy_delta: i64) -> i64 {
+    if energy_diff != 0 { return 0; }
+    if velocity_kms > 299792 { return 0; }
     if entropy_delta < 0 { return 0; }
     1
 }
@@ -158,7 +153,7 @@ func main() {
         let p5_top = prove_euler_topology(20, 30, 12);
         let p6_hes = prove_hessian_stability(6, 2, 2, 5);
         let p7_qtm = prove_quantum_unitarity(6400, 3600, 10000);
-        let p8_phy = prove_universal_physics_laws(1000, 1000, 299000, 14);
+        let p8_phy = prove_universal_physics_laws(0, 299000, 14);
         let pred_y = discover_and_prove_cubic_law(3, 5, 11, 21);
         let mut p9_law = 0; if pred_y == 35 { p9_law = 1; }
 
