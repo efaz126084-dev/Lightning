@@ -85,21 +85,33 @@ func apply_psi(psi: i64, u: i64, k: i64) -> i64 {
 func search_multiplicative_4d(w1: i64, w2: i64, w3: i64) -> i64 {
     let mut found = 0;
     let mut phi1 = 1;
-    while phi1 <= 8 {
-        let mut psi1 = 1;
-        while psi1 <= 8 {
-            let p1_1 = apply_psi(psi1, reduce_4d_direct(phi1, 11, 11), 3);
-            let p1_2 = apply_psi(psi1, reduce_4d_direct(phi1, 21, 12), 3);
-            let p1_3 = apply_psi(psi1, reduce_4d_direct(phi1, 12, 31), 3);
+    let mut psi1 = 1;
+    let mut phi2 = 1;
+    let mut psi2 = 1;
+    let mut p1_1 = 0;
+    let mut p1_2 = 0;
+    let mut p1_3 = 0;
+    let mut p2_1 = 0;
+    let mut p2_2 = 0;
+    let mut p2_3 = 0;
+    let mut d = 0;
 
-            let mut phi2 = 1;
+    while phi1 <= 8 {
+        psi1 = 1;
+        while psi1 <= 8 {
+            p1_1 = apply_psi(psi1, reduce_4d_direct(phi1, 11, 11), 3);
+            p1_2 = apply_psi(psi1, reduce_4d_direct(phi1, 21, 12), 3);
+            p1_3 = apply_psi(psi1, reduce_4d_direct(phi1, 12, 31), 3);
+
+            phi2 = 1;
             while phi2 <= 8 {
-                let mut psi2 = 1;
+                psi2 = 1;
                 while psi2 <= 8 {
-                    let p2_1 = apply_psi(psi2, reduce_4d_direct(phi2, 11, 11), 3);
-                    let d = w1 - (p1_1 * p2_1);
-                    if ((p1_2 * apply_psi(psi2, reduce_4d_direct(phi2, 21, 12), 3)) + d) == w2 &&
-                       ((p1_3 * apply_psi(psi2, reduce_4d_direct(phi2, 12, 31), 3)) + d) == w3 {
+                    p2_1 = apply_psi(psi2, reduce_4d_direct(phi2, 11, 11), 3);
+                    p2_2 = apply_psi(psi2, reduce_4d_direct(phi2, 21, 12), 3);
+                    p2_3 = apply_psi(psi2, reduce_4d_direct(phi2, 12, 31), 3);
+                    d = w1 - (p1_1 * p2_1);
+                    if ((p1_2 * p2_2) + d) == w2 && ((p1_3 * p2_3) + d) == w3 {
                         found = (phi1 * 1000) + (psi1 * 100) + (phi2 * 10) + psi2;
                     }
                     psi2 = psi2 + 1;
@@ -117,21 +129,33 @@ func search_multiplicative_4d(w1: i64, w2: i64, w3: i64) -> i64 {
 func search_additive_4d(w1: i64, w2: i64, w3: i64) -> i64 {
     let mut found = 0;
     let mut phi1 = 1;
-    while phi1 <= 8 {
-        let mut psi1 = 1;
-        while psi1 <= 8 {
-            let p1_1 = apply_psi(psi1, reduce_4d_direct(phi1, 11, 11), 3);
-            let p1_2 = apply_psi(psi1, reduce_4d_direct(phi1, 21, 12), 3);
-            let p1_3 = apply_psi(psi1, reduce_4d_direct(phi1, 12, 31), 3);
+    let mut psi1 = 1;
+    let mut phi2 = 1;
+    let mut psi2 = 1;
+    let mut p1_1 = 0;
+    let mut p1_2 = 0;
+    let mut p1_3 = 0;
+    let mut p2_1 = 0;
+    let mut p2_2 = 0;
+    let mut p2_3 = 0;
+    let mut d = 0;
 
-            let mut phi2 = 1;
+    while phi1 <= 8 {
+        psi1 = 1;
+        while psi1 <= 8 {
+            p1_1 = apply_psi(psi1, reduce_4d_direct(phi1, 11, 11), 3);
+            p1_2 = apply_psi(psi1, reduce_4d_direct(phi1, 21, 12), 3);
+            p1_3 = apply_psi(psi1, reduce_4d_direct(phi1, 12, 31), 3);
+
+            phi2 = 1;
             while phi2 <= 8 {
-                let mut psi2 = 1;
+                psi2 = 1;
                 while psi2 <= 8 {
-                    let p2_1 = apply_psi(psi2, reduce_4d_direct(phi2, 11, 11), 3);
-                    let d = w1 - ((2 * p1_1) + (3 * p2_1));
-                    if ((2 * p1_2) + (3 * apply_psi(psi2, reduce_4d_direct(phi2, 21, 12), 3)) + d) == w2 &&
-                       ((2 * p1_3) + (3 * apply_psi(psi2, reduce_4d_direct(phi2, 12, 31), 3)) + d) == w3 {
+                    p2_1 = apply_psi(psi2, reduce_4d_direct(phi2, 11, 11), 3);
+                    p2_2 = apply_psi(psi2, reduce_4d_direct(phi2, 21, 12), 3);
+                    p2_3 = apply_psi(psi2, reduce_4d_direct(phi2, 12, 31), 3);
+                    d = w1 - ((2 * p1_1) + (3 * p2_1));
+                    if ((2 * p1_2) + (3 * p2_2) + d) == w2 && ((2 * p1_3) + (3 * p2_3) + d) == w3 {
                         found = (phi1 * 1000) + (psi1 * 100) + (phi2 * 10) + psi2;
                     }
                     psi2 = psi2 + 1;
