@@ -111,8 +111,8 @@ func search_multiplicative_4d(w1: i64, w2: i64, w3: i64) -> i64 {
                     p2_2 = apply_psi(psi2, reduce_4d_direct(phi2, 21, 12), 3);
                     p2_3 = apply_psi(psi2, reduce_4d_direct(phi2, 12, 31), 3);
                     d = w1 - (p1_1 * p2_1);
-                    if ((p1_2 * p2_2) + d) == w2 && ((p1_3 * p2_3) + d) == w3 {
-                        found = (phi1 * 1000) + (psi1 * 100) + (phi2 * 10) + psi2;
+                    if ((p1_2 * p2_2) + d) == w2 { if ((p1_3 * p2_3) + d) == w3 {
+                        found = (phi1 * 1000) + (psi1 * 100) + (phi2 * 10) + psi2; }
                     }
                     psi2 = psi2 + 1;
                 }
@@ -155,8 +155,8 @@ func search_additive_4d(w1: i64, w2: i64, w3: i64) -> i64 {
                     p2_2 = apply_psi(psi2, reduce_4d_direct(phi2, 21, 12), 3);
                     p2_3 = apply_psi(psi2, reduce_4d_direct(phi2, 12, 31), 3);
                     d = w1 - ((2 * p1_1) + (3 * p2_1));
-                    if ((2 * p1_2) + (3 * p2_2) + d) == w2 && ((2 * p1_3) + (3 * p2_3) + d) == w3 {
-                        found = (phi1 * 1000) + (psi1 * 100) + (phi2 * 10) + psi2;
+                    if ((2 * p1_2) + (3 * p2_2) + d) == w2 { if ((2 * p1_3) + (3 * p2_3) + d) == w3 {
+                        found = (phi1 * 1000) + (psi1 * 100) + (phi2 * 10) + psi2; }
                     }
                     psi2 = psi2 + 1;
                 }
