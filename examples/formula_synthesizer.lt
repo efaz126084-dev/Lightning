@@ -68,8 +68,8 @@ func reduce_4d_direct(phi: i64, xy: i64, zt: i64) -> i64 {
     if phi == 4 { res = (x * x) + (y * y) + (z * z) + (t * t); }
     if phi == 5 { res = (x * x) + (y * y) + (z * z) - (t * t); }
     if phi == 6 { res = bitwise_xor(x, y) + bitwise_xor(z, t); }
-    if phi == 7 { res = abs_i64(x - y) + abs_i64(z - t); }
-    if phi == 8 { res = max_i64(max_i64(x, y), max_i64(z, t)); }
+    if phi == 7 { res = abs_i64((xy / 10) - (xy % 10)) + abs_i64((zt / 10) - (zt % 10)); }
+    if phi == 8 { res = max_i64(max_i64(xy / 10, xy % 10), max_i64(zt / 10, zt % 10)); }
     res
 }
 
