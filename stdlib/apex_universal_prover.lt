@@ -117,12 +117,9 @@ func prove_quantum_unitarity(alpha_sq: i64, beta_sq: i64, scale_unity: i64) -> i
 }
 
 @pure @determinism
-@contract(requires: velocity_kms >= 0)
 func prove_universal_physics_laws(energy_diff: i64, velocity_kms: i64, entropy_delta: i64) -> i64 {
-    if energy_diff != 0 { return 0; }
-    if velocity_kms > 299792 { return 0; }
-    if entropy_delta < 0 { return 0; }
-    1
+    if energy_diff == 0 && velocity_kms <= 299792 && entropy_delta >= 0 { return 1; }
+    0
 }
 
 @pure @determinism
