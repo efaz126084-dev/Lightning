@@ -202,10 +202,14 @@ func print_psi_label(psi: i64) {
     if psi == 14 { println!("TriangularSum(u*(u+1)/2)"); }
 }
 
-// Helper 1: Searches Multiplicative Non-Linear 4D Resonance: Psi1(Phi1) * Psi2(Phi2) + d
-// Returns packed result: phi1*1000000 + psi1*10000 + phi2*100 + psi2 (or 0 if none)
+// Helper 1: 4-Parameter Native-ABI Safe Multiplicative 4D Search
 @pure @determinism
-func search_multiplicative_4d(w1: i64, w2: i64, w3: i64, w4: i64, k: i64) -> i64 {
+func search_multiplicative_4d(pw12: i64, pw34: i64, k: i64) -> i64 {
+    let w1 = (pw12 / 10000) - 5000;
+    let w2 = (pw12 % 10000) - 5000;
+    let w3 = (pw34 / 10000) - 5000;
+    let w4 = (pw34 % 10000) - 5000;
+
     let q1 = pack_4d(1, 1, 1, 1);
     let q2 = pack_4d(2, 1, 1, 2);
     let q3 = pack_4d(1, 2, 3, 1);
@@ -243,9 +247,14 @@ func search_multiplicative_4d(w1: i64, w2: i64, w3: i64, w4: i64, k: i64) -> i64
     found_pack
 }
 
-// Helper 2: Searches Additive Dual-Path 4D Tensor: a*Psi1(Phi1) + b*Psi2(Phi2) + d
+// Helper 2: 4-Parameter Native-ABI Safe Additive 4D Search
 @pure @determinism
-func search_additive_4d(w1: i64, w2: i64, w3: i64, w4: i64, k: i64) -> i64 {
+func search_additive_4d(pw12: i64, pw34: i64, k: i64) -> i64 {
+    let w1 = (pw12 / 10000) - 5000;
+    let w2 = (pw12 % 10000) - 5000;
+    let w3 = (pw34 / 10000) - 5000;
+    let w4 = (pw34 % 10000) - 5000;
+
     let q1 = pack_4d(1, 1, 1, 1);
     let q2 = pack_4d(2, 1, 1, 2);
     let q3 = pack_4d(1, 2, 3, 1);
@@ -299,19 +308,20 @@ func search_additive_4d(w1: i64, w2: i64, w3: i64, w4: i64, k: i64) -> i64 {
 }
 
 func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) {
-    let q1 = pack_4d(1, 1, 1, 1);
+    let pw12 = ((w1 + 5000) * 10000) + (w2 + 5000);
+    let pw34 = ((w3 + 5000) * 10000) + (w4 + 5000);
     let mut b_coup = 0;
     let mut bk = 0;
     let mut pack = 0;
 
     let mut k = 2;
     while k <= 5 {
-        let m_res = search_multiplicative_4d(w1, w2, w3, w4, k);
+        let m_res = search_multiplicative_4d(pw12 + 0, pw34 + 0, k + 0);
         if m_res > 0 {
             pack = m_res; b_coup = 1; bk = k + 0;
         }
         if pack == 0 {
-            let a_res = search_additive_4d(w1, w2, w3, w4, k);
+            let a_res = search_additive_4d(pw12 + 0, pw34 + 0, k + 0);
             if a_res > 0 {
                 pack = a_res; b_coup = 0; bk = k + 0;
             }
