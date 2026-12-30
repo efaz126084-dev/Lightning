@@ -574,7 +574,7 @@ pub fn parse(source: &str) -> ParseOutput {
             _ => {
                 let end = tokens.get(cursor).map_or(source.len(), |t| t.span.end);
                 output.errors.push(ParseError {
-                    message: "expected a type, `func`, or `system` declaration".into(),
+                    message: "Extra '}' or Misplaced Code: Executable code must stay inside 'func main() { ... }', or you have an extra '}'.".into(),
                     span: Span {
                         start: tokens[item_start].span.start,
                         end,
@@ -625,7 +625,7 @@ pub fn parse(source: &str) -> ParseOutput {
 
         if tokens.get(cursor).map(|token| token.text.as_str()) != Some("(") {
             output.errors.push(ParseError {
-                message: "expected `(` after the function name".into(),
+                message: "Invalid Function Name: Function names cannot have spaces and must be followed by '(', e.g., 'func my_func()'.".into(),
                 span: tokens.get(cursor).map_or(name_span, |token| token.span),
             });
             cursor = synchronize(&tokens, cursor);
@@ -689,7 +689,7 @@ pub fn parse(source: &str) -> ParseOutput {
         let Some((body_close, next_cursor)) = matching_delimiter(&tokens, body_open, "{", "}")
         else {
             output.errors.push(ParseError {
-                message: "unterminated function body".into(),
+                message: "Missing Closing Brace '}': Make sure every '{' in your function, region, if, or while block has a matching '}'.".into(),
                 span: Span {
                     start: tokens[body_open].span.start,
                     end: source.len(),

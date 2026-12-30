@@ -537,7 +537,7 @@ fn build_or_run(
     match try_native_build(file, native, run) {
  Ok(true) => Ok(()),
  Ok(false) => Err(
- "native lowering unsupported for this program (Lightning has no Rust-transpile fallback)"
+ "Syntax or Contract Error: Check for invalid symbols (like ':', '...', or missing ';') inside your function or @contract."
  .into(),
  ),
  Err(e) => Err(e),
