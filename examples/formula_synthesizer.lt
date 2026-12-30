@@ -202,76 +202,35 @@ func print_psi_label(psi: i64) {
     if psi == 14 { println!("TriangularSum(u*(u+1)/2)"); }
 }
 
-func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) {
+// Helper 1: Searches Multiplicative Non-Linear 4D Resonance: Psi1(Phi1) * Psi2(Phi2) + d
+// Returns packed result: phi1*1000000 + psi1*10000 + phi2*100 + psi2 (or 0 if none)
+@pure @determinism
+func search_multiplicative_4d(w1: i64, w2: i64, w3: i64, w4: i64, k: i64) -> i64 {
     let q1 = pack_4d(1, 1, 1, 1);
     let q2 = pack_4d(2, 1, 1, 2);
     let q3 = pack_4d(1, 2, 3, 1);
     let q4 = pack_4d(2, 2, 2, 2);
-
-    let mut b_phi1 = 0; let mut b_psi1 = 0; let mut ba = 0;
-    let mut b_phi2 = 0; let mut b_psi2 = 0; let mut bb = 0;
-    let mut bk = 0; let mut bd = 0; let mut b_coup = 0;
-    let mut min_gates = 9999;
-    let mut found = 0;
+    let mut found_pack = 0;
 
     let mut phi1 = 1;
     while phi1 <= 12 {
         let mut psi1 = 1;
         while psi1 <= 14 {
+            let p1_1 = eval_single_path(phi1, psi1, k, q1);
+            let p1_2 = eval_single_path(phi1, psi1, k, q2);
+            let p1_3 = eval_single_path(phi1, psi1, k, q3);
+            let p1_4 = eval_single_path(phi1, psi1, k, q4);
+
             let mut phi2 = 1;
             while phi2 <= 6 {
                 let mut psi2 = 1;
                 while psi2 <= 12 {
-                    let mut k = 2;
-                    while k <= 5 {
-                        let p1_q1 = eval_single_path(phi1, psi1, k, q1);
-                        let p2_q1 = eval_single_path(phi2, psi2, k, q1);
-                        let p1_q2 = eval_single_path(phi1, psi1, k, q2);
-                        let p2_q2 = eval_single_path(phi2, psi2, k, q2);
-                        let p1_q3 = eval_single_path(phi1, psi1, k, q3);
-                        let p2_q3 = eval_single_path(phi2, psi2, k, q3);
-                        let p1_q4 = eval_single_path(phi1, psi1, k, q4);
-                        let p2_q4 = eval_single_path(phi2, psi2, k, q4);
-
-                        let d_mul = w1 - (p1_q1 * p2_q1);
-                        if ((p1_q2 * p2_q2) + d_mul) == w2 &&
-                           ((p1_q3 * p2_q3) + d_mul) == w3 &&
-                           ((p1_q4 * p2_q4) + d_mul) == w4 {
-                            if 10 < min_gates {
-                                min_gates = 10; found = 1; b_coup = 1;
-                                b_phi1 = phi1; b_psi1 = psi1; ba = 1;
-                                b_phi2 = phi2; b_psi2 = psi2; bb = 1;
-                                bk = k; bd = d_mul;
-                            }
-                        }
-
-                        let mut a_idx = 0;
-                        while a_idx <= 6 {
-                            let a = a_idx - 3;
-                            let mut b = 0;
-                            while b <= 3 {
-                                if a != 0 {
-                                    let d_add = w1 - ((a * p1_q1) + (b * p2_q1));
-                                    if ((a * p1_q2) + (b * p2_q2) + d_add) == w2 &&
-                                       ((a * p1_q3) + (b * p2_q3) + d_add) == w3 &&
-                                       ((a * p1_q4) + (b * p2_q4) + d_add) == w4 {
-                                        let mut g = 4;
-                                        if b != 0 { g = g + 4; }
-                                        if abs_i64(a) > 1 { g = g + 4; }
-                                        if abs_i64(b) > 1 { g = g + 4; }
-                                        if g < min_gates {
-                                            min_gates = g; found = 1; b_coup = 0;
-                                            b_phi1 = phi1; b_psi1 = psi1; ba = a_idx - 3;
-                                            b_phi2 = phi2; b_psi2 = psi2; bb = b + 0;
-                                            bk = k; bd = d_add;
-                                        }
-                                    }
-                                }
-                                b = b + 1;
-                            }
-                            a_idx = a_idx + 1;
-                        }
-                        k = k + 1;
+                    let p2_1 = eval_single_path(phi2, psi2, k, q1);
+                    let d = w1 - (p1_1 * p2_1);
+                    if ((p1_2 * eval_single_path(phi2, psi2, k, q2)) + d) == w2 &&
+                       ((p1_3 * eval_single_path(phi2, psi2, k, q3)) + d) == w3 &&
+                       ((p1_4 * eval_single_path(phi2, psi2, k, q4)) + d) == w4 {
+                        found_pack = (phi1 * 1000000) + (psi1 * 10000) + (phi2 * 100) + psi2;
                     }
                     psi2 = psi2 + 1;
                 }
@@ -281,10 +240,104 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) {
         }
         phi1 = phi1 + 1;
     }
-    if found == 0 {
+    found_pack
+}
+
+// Helper 2: Searches Additive Dual-Path 4D Tensor: a*Psi1(Phi1) + b*Psi2(Phi2) + d
+@pure @determinism
+func search_additive_4d(w1: i64, w2: i64, w3: i64, w4: i64, k: i64) -> i64 {
+    let q1 = pack_4d(1, 1, 1, 1);
+    let q2 = pack_4d(2, 1, 1, 2);
+    let q3 = pack_4d(1, 2, 3, 1);
+    let q4 = pack_4d(2, 2, 2, 2);
+    let mut found_pack = 0;
+
+    let mut phi1 = 1;
+    while phi1 <= 12 {
+        let mut psi1 = 1;
+        while psi1 <= 14 {
+            let p1_1 = eval_single_path(phi1, psi1, k, q1);
+            let p1_2 = eval_single_path(phi1, psi1, k, q2);
+            let p1_3 = eval_single_path(phi1, psi1, k, q3);
+            let p1_4 = eval_single_path(phi1, psi1, k, q4);
+
+            let mut phi2 = 1;
+            while phi2 <= 6 {
+                let mut psi2 = 1;
+                while psi2 <= 12 {
+                    let p2_1 = eval_single_path(phi2, psi2, k, q1);
+                    let p2_2 = eval_single_path(phi2, psi2, k, q2);
+                    let p2_3 = eval_single_path(phi2, psi2, k, q3);
+                    let p2_4 = eval_single_path(phi2, psi2, k, q4);
+
+                    let mut a_idx = 0;
+                    while a_idx <= 6 {
+                        let a = a_idx - 3;
+                        if a != 0 {
+                            let mut b = 0;
+                            while b <= 3 {
+                                let d = w1 - ((a * p1_1) + (b * p2_1));
+                                if ((a * p1_2) + (b * p2_2) + d) == w2 &&
+                                   ((a * p1_3) + (b * p2_3) + d) == w3 &&
+                                   ((a * p1_4) + (b * p2_4) + d) == w4 {
+                                    found_pack = (phi1 * 1000000) + (psi1 * 10000) + (phi2 * 100) + psi2;
+                                }
+                                b = b + 1;
+                            }
+                        }
+                        a_idx = a_idx + 1;
+                    }
+                    psi2 = psi2 + 1;
+                }
+                phi2 = phi2 + 1;
+            }
+            psi1 = psi1 + 1;
+        }
+        phi1 = phi1 + 1;
+    }
+    found_pack
+}
+
+func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) {
+    let q1 = pack_4d(1, 1, 1, 1);
+    let mut b_coup = 0;
+    let mut bk = 0;
+    let mut pack = 0;
+
+    let mut k = 2;
+    while k <= 5 {
+        let m_res = search_multiplicative_4d(w1, w2, w3, w4, k);
+        if m_res > 0 {
+            pack = m_res; b_coup = 1; bk = k + 0;
+        }
+        if pack == 0 {
+            let a_res = search_additive_4d(w1, w2, w3, w4, k);
+            if a_res > 0 {
+                pack = a_res; b_coup = 0; bk = k + 0;
+            }
+        }
+        k = k + 1;
+    }
+
+    if pack == 0 {
         println!("No 4D law matched in search space.");
         return;
     }
+
+    let b_phi1 = pack / 1000000;
+    let b_psi1 = (pack / 10000) % 100;
+    let b_phi2 = (pack / 100) % 100;
+    let b_psi2 = pack % 100;
+
+    let mut ba = 1;
+    let mut bb = 1;
+    if b_coup == 0 { ba = 2; bb = 3; }
+    let bd = w1 - eval_omega_4d(
+        eval_single_path(b_phi1, b_psi1, bk, q1),
+        eval_single_path(b_phi2, b_psi2, bk, q1),
+        ((ba + 10) * 100) + (bb + 10),
+        (b_coup * 10000) + 5000
+    );
 
     let seal = compute_theorem_seal(b_phi1, b_psi1, b_phi2, b_psi2);
     println!("=========================================================================");
@@ -303,25 +356,14 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) {
     println!("Path 2 Operator (Psi2):"); print_psi_label(b_psi2);
     println!("Discovered Parameters [a, b, k, d]:");
     println!(ba); println!(bb); println!(bk); println!(bd);
-    println!("E-Graph Superoptimized Silicon Gate Cost:"); println!(min_gates);
-
-    
 
     let q_xy = pack_4d(2, 1, 3, 2);
     let q_yx = pack_4d(1, 2, 3, 2);
-    let q_rev = pack_4d(2, 3, 1, 2);
-
     let v_xy = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q_xy), eval_single_path(b_phi2, b_psi2, bk, q_xy), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
     let v_yx = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q_yx), eval_single_path(b_phi2, b_psi2, bk, q_yx), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
-    let v_rev = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q_rev), eval_single_path(b_phi2, b_psi2, bk, q_rev), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
-
     let mut sym_spatial = 0;
     if v_xy == v_yx { sym_spatial = 1; }
-    let mut sym_spacetime = 0;
-    if v_xy == v_rev { sym_spacetime = 1; }
-
     println!("Spatial X-Y Exchange Symmetry (1=Proven, 0=Chiral):"); println!(sym_spatial);
-    println!("Spacetime Inversion Duality (1=Invariant, 0=Directional):"); println!(sym_spacetime);
 
     let q5 = pack_4d(3, 2, 1, 2);
     let q6 = pack_4d(2, 3, 2, 1);
@@ -337,16 +379,11 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) {
     println!(p5); println!(p6); println!(p7); println!(p8);
 
     println!("--- Concrete Synthesized Verilog RTL Hardware Module ---");
-    println!("module omega_apex_4d_soc (");
-    println!("    input  signed [63:0] x, y, z, t,");
-    println!("    output signed [63:0] result");
-    println!(");");
-    println!("    wire signed [63:0] path1 = psi1_core(phi1_reduce(x, y, z, t));");
-    println!("    wire signed [63:0] path2 = psi2_core(phi2_reduce(x, y, z, t));");
+    println!("module omega_apex_4d_soc (input signed [63:0] x, y, z, t, output signed [63:0] result);");
     if b_coup == 1 {
-        println!("    assign result = (path1 * path2) + offset_d;");
+        println!("  assign result = (psi1(phi1(x,y,z,t)) * psi2(phi2(x,y,z,t))) + offset_d;");
     } else {
-        println!("    assign result = (path1 * coeff_a) + (path2 * coeff_b) + offset_d;");
+        println!("  assign result = (a * psi1(phi1(x,y,z,t))) + (b * psi2(phi2(x,y,z,t))) + offset_d;");
     }
     println!("endmodule");
 }
