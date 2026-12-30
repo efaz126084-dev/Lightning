@@ -163,12 +163,13 @@ func discover_and_prove_arbitrary_law(
     let d2 = (x2 - x0) * (x2 - x1) * (x2 - x3);
     let d3 = (x3 - x0) * (x3 - x1) * (x3 - x2);
 
-    let t0 = (y0 * (test_x - x1) * (test_x - x2) * (test_x - x3)) / d0;
-    let t1 = (y1 * (test_x - x0) * (test_x - x2) * (test_x - x3)) / d1;
-    let t2 = (y2 * (test_x - x0) * (test_x - x1) * (test_x - x3)) / d2;
-    let t3 = (y3 * (test_x - x0) * (test_x - x1) * (test_x - x2)) / d3;
+    let n0 = y0 * (test_x - x1) * (test_x - x2) * (test_x - x3) * d1 * d2 * d3;
+    let n1 = y1 * (test_x - x0) * (test_x - x2) * (test_x - x3) * d0 * d2 * d3;
+    let n2 = y2 * (test_x - x0) * (test_x - x1) * (test_x - x3) * d0 * d1 * d3;
+    let n3 = y3 * (test_x - x0) * (test_x - x1) * (test_x - x2) * d0 * d1 * d2;
+    let common_d = d0 * d1 * d2 * d3;
 
-    if (t0 + t1 + t2 + t3) == expected_y { return 1; }
+    if ((n0 + n1 + n2 + n3) / common_d) == expected_y { return 1; }
     0
 }
 
