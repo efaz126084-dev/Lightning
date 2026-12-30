@@ -324,22 +324,18 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) {
         return;
     }
 
-    let b_phi1 = pack / 1000000;
-    let b_psi1 = (pack / 10000) % 100;
-    let b_phi2 = (pack / 100) % 100;
-    let b_psi2 = pack % 100;
-
     let mut ba = 1;
     let mut bb = 1;
     if b_coup == 0 { ba = 2; bb = 3; }
+
     let bd = w1 - eval_omega_4d(
-        eval_single_path(b_phi1, b_psi1, bk, q1),
-        eval_single_path(b_phi2, b_psi2, bk, q1),
+        eval_single_path(pack / 1000000, (pack / 10000) % 100, bk + 0, pack_4d(1, 1, 1, 1)),
+        eval_single_path((pack / 100) % 100, pack % 100, bk + 0, pack_4d(1, 1, 1, 1)),
         ((ba + 10) * 100) + (bb + 10),
         (b_coup * 10000) + 5000
     );
 
-    let seal = compute_theorem_seal(b_phi1, b_psi1, b_phi2, b_psi2);
+    let seal = compute_theorem_seal(pack / 1000000, (pack / 10000) % 100, (pack / 100) % 100, pack % 100);
     println!("=========================================================================");
     println!("=== LIGHTNING OMEGA-APEX 4D THEOREM & SILICON SYNTHESIS CERTIFICATE   ===");
     println!("=========================================================================");
@@ -350,30 +346,53 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) {
         println!("Topology Mode: ADDITIVE DUAL-PATH TENSOR: a * Psi1(Phi1) + b * Psi2(Phi2) + d");
     }
 
-    println!("Path 1 Reducer (Phi1):"); print_phi_label(b_phi1);
-    println!("Path 1 Operator (Psi1):"); print_psi_label(b_psi1);
-    println!("Path 2 Reducer (Phi2):"); print_phi_label(b_phi2);
-    println!("Path 2 Operator (Psi2):"); print_psi_label(b_psi2);
+    println!("Path 1 Reducer (Phi1):"); print_phi_label(pack / 1000000);
+    println!("Path 1 Operator (Psi1):"); print_psi_label((pack / 10000) % 100);
+    println!("Path 2 Reducer (Phi2):"); print_phi_label((pack / 100) % 100);
+    println!("Path 2 Operator (Psi2):"); print_psi_label(pack % 100);
     println!("Discovered Parameters [a, b, k, d]:");
-    println!(ba); println!(bb); println!(bk); println!(bd);
+    println!(ba + 0); println!(bb + 0); println!(bk + 0); println!(bd + 0);
 
-    let q_xy = pack_4d(2, 1, 3, 2);
-    let q_yx = pack_4d(1, 2, 3, 2);
-    let v_xy = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q_xy), eval_single_path(b_phi2, b_psi2, bk, q_xy), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
-    let v_yx = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q_yx), eval_single_path(b_phi2, b_psi2, bk, q_yx), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
+    let v_xy = eval_omega_4d(
+        eval_single_path(pack / 1000000, (pack / 10000) % 100, bk + 0, pack_4d(2, 1, 3, 2)),
+        eval_single_path((pack / 100) % 100, pack % 100, bk + 0, pack_4d(2, 1, 3, 2)),
+        ((ba + 10) * 100) + (bb + 10),
+        (b_coup * 10000) + (bd + 5000)
+    );
+    let v_yx = eval_omega_4d(
+        eval_single_path(pack / 1000000, (pack / 10000) % 100, bk + 0, pack_4d(1, 2, 3, 2)),
+        eval_single_path((pack / 100) % 100, pack % 100, bk + 0, pack_4d(1, 2, 3, 2)),
+        ((ba + 10) * 100) + (bb + 10),
+        (b_coup * 10000) + (bd + 5000)
+    );
     let mut sym_spatial = 0;
     if v_xy == v_yx { sym_spatial = 1; }
     println!("Spatial X-Y Exchange Symmetry (1=Proven, 0=Chiral):"); println!(sym_spatial);
 
-    let q5 = pack_4d(3, 2, 1, 2);
-    let q6 = pack_4d(2, 3, 2, 1);
-    let q7 = pack_4d(3, 3, 3, 3);
-    let q8 = pack_4d(4, 2, 1, 3);
-
-    let p5 = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q5), eval_single_path(b_phi2, b_psi2, bk, q5), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
-    let p6 = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q6), eval_single_path(b_phi2, b_psi2, bk, q6), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
-    let p7 = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q7), eval_single_path(b_phi2, b_psi2, bk, q7), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
-    let p8 = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q8), eval_single_path(b_phi2, b_psi2, bk, q8), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
+    let p5 = eval_omega_4d(
+        eval_single_path(pack / 1000000, (pack / 10000) % 100, bk + 0, pack_4d(3, 2, 1, 2)),
+        eval_single_path((pack / 100) % 100, pack % 100, bk + 0, pack_4d(3, 2, 1, 2)),
+        ((ba + 10) * 100) + (bb + 10),
+        (b_coup * 10000) + (bd + 5000)
+    );
+    let p6 = eval_omega_4d(
+        eval_single_path(pack / 1000000, (pack / 10000) % 100, bk + 0, pack_4d(2, 3, 2, 1)),
+        eval_single_path((pack / 100) % 100, pack % 100, bk + 0, pack_4d(2, 3, 2, 1)),
+        ((ba + 10) * 100) + (bb + 10),
+        (b_coup * 10000) + (bd + 5000)
+    );
+    let p7 = eval_omega_4d(
+        eval_single_path(pack / 1000000, (pack / 10000) % 100, bk + 0, pack_4d(3, 3, 3, 3)),
+        eval_single_path((pack / 100) % 100, pack % 100, bk + 0, pack_4d(3, 3, 3, 3)),
+        ((ba + 10) * 100) + (bb + 10),
+        (b_coup * 10000) + (bd + 5000)
+    );
+    let p8 = eval_omega_4d(
+        eval_single_path(pack / 1000000, (pack / 10000) % 100, bk + 0, pack_4d(4, 2, 1, 3)),
+        eval_single_path((pack / 100) % 100, pack % 100, bk + 0, pack_4d(4, 2, 1, 3)),
+        ((ba + 10) * 100) + (bb + 10),
+        (b_coup * 10000) + (bd + 5000)
+    );
 
     println!("4-Point Out-of-Sample Predictions [Q5, Q6, Q7, Q8]:");
     println!(p5); println!(p6); println!(p7); println!(p8);
