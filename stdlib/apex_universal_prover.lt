@@ -1,9 +1,7 @@
 // ============================================================================
 // LIGHTNING OMEGA-POINT UNIVERSAL AXIOMATIC, QUANTUM, PHYSICS & TERNARY AI KERNEL
-// 100% Self-Hosted Pure Lightning (.lt) — Native Cranelift & Verilog Ready
+// 100% Self-Hosted Pure Lightning (.lt)
 // ============================================================================
-
-// --- 1. CATEGORY THEORY & FUNCTOR MORPHISM COMPOSITION ---
 
 @pure @determinism
 func morphism_f(x: i64) -> i64 { x + 3 }
@@ -24,8 +22,6 @@ func prove_category_associativity(x: i64) -> i64 {
     0
 }
 
-// --- 2. INFINITE MATHEMATICAL INDUCTION ENGINE ---
-
 @pure @determinism
 @contract(requires: k >= 1, ensures: result == 1)
 func prove_infinite_gauss_induction(k: i64) -> i64 {
@@ -36,8 +32,6 @@ func prove_infinite_gauss_induction(k: i64) -> i64 {
     if lhs == rhs { return 1; }
     0
 }
-
-// --- 3. EXHAUSTIVE BOOLEAN SMT & DE MORGAN TAUTOLOGY SOLVER ---
 
 @pure @determinism
 @contract(ensures: result == 1)
@@ -69,8 +63,6 @@ func prove_smt_demorgan_and_contrapositive() -> i64 {
     1
 }
 
-// --- 4. ABSTRACT ALGEBRA & GALOIS FINITE FIELD GROUP INVARIANTS ---
-
 @pure @determinism
 @contract(requires: modulus > 1, ensures: result == 1)
 func prove_galois_group_associativity(a: i64, b: i64, c: i64, modulus: i64) -> i64 {
@@ -80,8 +72,6 @@ func prove_galois_group_associativity(a: i64, b: i64, c: i64, modulus: i64) -> i
     0
 }
 
-// --- 5. ALGEBRAIC TOPOLOGY & EULER-POINCARE INVARIANT ---
-
 @pure @determinism
 @contract(requires: vertices > 0 && edges > 0 && faces > 0)
 func prove_euler_topology(vertices: i64, edges: i64, faces: i64) -> i64 {
@@ -89,16 +79,12 @@ func prove_euler_topology(vertices: i64, edges: i64, faces: i64) -> i64 {
     0
 }
 
-// --- 6. MULTIVARIABLE CALCULUS HESSIAN & SYLVESTER STABILITY ---
-
 @pure @determinism
 func prove_hessian_stability(a: i64, b: i64, c: i64, d: i64) -> i64 {
     let det = (a * d) - (b * c);
     if a > 0 && det > 0 { return 1; }
     0
 }
-
-// --- 7. MULTI-HEAD TERNARY TRANSFORMER & 1.58-BIT BITNET ({-1, 0, +1}) ---
 
 @pure @determinism
 @contract(requires: w0 >= -1 && w0 <= 1 && w1 >= -1 && w1 <= 1 && w2 >= -1 && w2 <= 1)
@@ -123,8 +109,6 @@ func ternary_transformer_attention_block(q0: i64, q1: i64, q2: i64) -> i64 {
     ternary_sign_activation(ffn_out, 0)
 }
 
-// --- 8. QUANTUM UNITARITY & UNIVERSAL PHYSICS CONSERVATION ---
-
 @pure @determinism
 @contract(requires: alpha_sq >= 0 && beta_sq >= 0)
 func prove_quantum_unitarity(alpha_sq: i64, beta_sq: i64, scale_unity: i64) -> i64 {
@@ -147,8 +131,6 @@ func prove_universal_physics_laws(
     1
 }
 
-// --- 9. UNIVERSAL CUBIC & POLYNOMIAL SYMBOLIC DISCOVERY (NEWTON DIFFERENCES) ---
-
 @pure @determinism
 func discover_and_prove_arbitrary_law(
     x0: i64, y0: i64,
@@ -157,7 +139,6 @@ func discover_and_prove_arbitrary_law(
     x3: i64, y3: i64,
     test_x: i64, expected_y: i64
 ) -> i64 {
-    // Exact Newton Forward Difference Synthesis for equally spaced observations
     let d1_0 = y1 - y0;
     let d1_1 = y2 - y1;
     let d1_2 = y3 - y2;
@@ -167,7 +148,6 @@ func discover_and_prove_arbitrary_law(
 
     let d3_0 = d2_1 - d2_0;
 
-    // Next step prediction (at x4 = x3 + step)
     let next_d2 = d2_1 + d3_0;
     let next_d1 = d1_2 + next_d2;
     let predicted_y = y3 + next_d1;
@@ -175,7 +155,6 @@ func discover_and_prove_arbitrary_law(
     if predicted_y == expected_y { return 1; }
     0
 }
-// --- 10. OMEGA MASTER PROOF AGGREGATOR & CRYPTOGRAPHIC SEAL ---
 
 @pure @determinism
 func compute_omega_proof_seal(p1: i64, p2: i64, p3: i64, p4: i64, p5: i64, p6: i64, p7: i64, p8: i64, p9: i64) -> i64 {
