@@ -1,6 +1,6 @@
 // ============================================================================
 // LIGHTNING OMEGA-APEX FINAL LEVEL: 4D HYPER-TENSOR PROGRAM SYNTHESIZER
-// 100% Pure Self-Hosted Lightning (.lt)
+// 100% Pure Self-Hosted Lightning (.lt) — Zero-Packing Direct 4D Kernel
 // ============================================================================
 
 @pure @determinism
@@ -11,37 +11,6 @@ func max_i64(a: i64, b: i64) -> i64 { if a > b { return a; } b }
 
 @pure @determinism
 func min_i64(a: i64, b: i64) -> i64 { if a < b { return a; } b }
-
-@pure @determinism
-func pow_i64(base: i64, exp: i64) -> i64 {
-    if exp <= 0 { return 1; }
-    let mut r = 1; let mut i = 0;
-    while i < exp && i < 10 { r = r * base; i = i + 1; }
-    r
-}
-
-@pure @determinism
-func int_log2(x: i64) -> i64 {
-    let mut v = abs_i64(x); let mut l = 0;
-    while v > 1 { v = v / 2; l = l + 1; }
-    l
-}
-
-@pure @determinism
-func int_sqrt(x: i64) -> i64 {
-    if x <= 0 { return 0; }
-    let mut r = 0;
-    while ((r + 1) * (r + 1)) <= x && r < 500 { r = r + 1; }
-    r
-}
-
-@pure @determinism
-func discrete_cos(x: i64) -> i64 {
-    let p = abs_i64(x) % 4;
-    if p == 0 { return 1; }
-    if p == 2 { return -1; }
-    0
-}
 
 @pure @determinism
 func nth_prime(x: i64) -> i64 {
@@ -72,7 +41,7 @@ func catalan_num(x: i64) -> i64 {
 func bitwise_xor(x: i64, y: i64) -> i64 {
     let mut a = abs_i64(x); let mut b = abs_i64(y);
     let mut res = 0; let mut bit = 1; let mut i = 0;
-    while i < 10 {
+    while i < 8 {
         let ba = a % 2; let bb = b % 2;
         if ba != bb { res = res + bit; }
         a = a / 2; b = b / 2; bit = bit * 2; i = i + 1;
@@ -88,30 +57,12 @@ func ternary_sign(v: i64) -> i64 {
 }
 
 @pure @determinism
-func pack_4d(x: i64, y: i64, z: i64, t: i64) -> i64 {
-    (x * 16777216) + (y * 65536) + (z * 256) + t
-}
-
-@pure @determinism
-func unpack_x(p: i64) -> i64 { (p / 16777216) % 256 }
-
-@pure @determinism
-func unpack_y(p: i64) -> i64 { (p / 65536) % 256 }
-
-@pure @determinism
-func unpack_z(p: i64) -> i64 { (p / 256) % 256 }
-
-@pure @determinism
-func unpack_t(p: i64) -> i64 { p % 256 }
-
-@pure @determinism
-func reduce_4d_packed(phi: i64, p4: i64) -> i64 {
-    let x = unpack_x(p4);
-    let y = unpack_y(p4);
-    let z = unpack_z(p4);
-    let t = unpack_t(p4);
-    let mut res = (x * 1) + (y * 2) + (z * 3) + (t * 4);
-    if phi == 1 { res = x + y + z + t; }
+func reduce_4d_direct(phi: i64, xy: i64, zt: i64) -> i64 {
+    let x = xy / 10;
+    let y = xy % 10;
+    let z = zt / 10;
+    let t = zt % 10;
+    let mut res = x + y + z + t;
     if phi == 2 { res = (x * y) + (z * t); }
     if phi == 3 { res = x * y * z * t; }
     if phi == 4 { res = (x * x) + (y * y) + (z * z) + (t * t); }
@@ -119,58 +70,86 @@ func reduce_4d_packed(phi: i64, p4: i64) -> i64 {
     if phi == 6 { res = bitwise_xor(x, y) + bitwise_xor(z, t); }
     if phi == 7 { res = abs_i64(x - y) + abs_i64(z - t); }
     if phi == 8 { res = max_i64(max_i64(x, y), max_i64(z, t)); }
-    if phi == 9 { res = min_i64(min_i64(x, y), min_i64(z, t)); }
-    if phi == 10 { res = (x + y + z) * t; }
-    if phi == 11 { res = (x * y * z) + t; }
     res
 }
 
 @pure @determinism
 func apply_psi(psi: i64, u: i64, k: i64) -> i64 {
-    let mut res = (u * (u + 1)) / 2;
-    if psi == 1 { res = u; }
+    let mut res = u;
     if psi == 2 { res = u * u; }
-    if psi == 3 { res = pow_i64(2, abs_i64(u) % 10); }
-    if psi == 4 { if k > 1 { res = abs_i64(u) % k; } else { res = 0; } }
-    if psi == 5 { res = bitwise_xor(u, k); }
-    if psi == 6 { res = abs_i64(u - k); }
-    if psi == 7 { res = discrete_cos(u + k); }
-    if psi == 8 { res = int_log2(u + k); }
-    if psi == 9 { res = int_sqrt(u + k); }
-    if psi == 10 { res = nth_prime(u); }
-    if psi == 11 { res = catalan_num(u); }
-    if psi == 12 { res = ternary_sign(u - k); }
-    if psi == 13 { if (u - k) > 0 { res = u - k; } else { res = 0; } }
+    if psi == 3 { res = abs_i64(u) % k; }
+    if psi == 4 { res = bitwise_xor(u, k); }
+    if psi == 5 { res = abs_i64(u - k); }
+    if psi == 6 { res = nth_prime(u); }
+    if psi == 7 { res = catalan_num(u); }
+    if psi == 8 { res = ternary_sign(u - k); }
     res
 }
-
 @pure @determinism
-func eval_single_path(phi_psi: i64, k: i64, p4: i64) -> i64 {
-    apply_psi(phi_psi % 100, reduce_4d_packed(phi_psi / 100, p4), k)
+func search_multiplicative_4d(w1: i64, w2: i64, w3: i64) -> i64 {
+    let mut found = 0;
+    let mut phi1 = 1;
+    while phi1 <= 8 {
+        let mut psi1 = 1;
+        while psi1 <= 8 {
+            let p1_1 = apply_psi(psi1, reduce_4d_direct(phi1, 11, 11), 3);
+            let p1_2 = apply_psi(psi1, reduce_4d_direct(phi1, 21, 12), 3);
+            let p1_3 = apply_psi(psi1, reduce_4d_direct(phi1, 12, 31), 3);
+
+            let mut phi2 = 1;
+            while phi2 <= 8 {
+                let mut psi2 = 1;
+                while psi2 <= 8 {
+                    let p2_1 = apply_psi(psi2, reduce_4d_direct(phi2, 11, 11), 3);
+                    let d = w1 - (p1_1 * p2_1);
+                    if ((p1_2 * apply_psi(psi2, reduce_4d_direct(phi2, 21, 12), 3)) + d) == w2 &&
+                       ((p1_3 * apply_psi(psi2, reduce_4d_direct(phi2, 12, 31), 3)) + d) == w3 {
+                        found = (phi1 * 1000) + (psi1 * 100) + (phi2 * 10) + psi2;
+                    }
+                    psi2 = psi2 + 1;
+                }
+                phi2 = phi2 + 1;
+            }
+            psi1 = psi1 + 1;
+        }
+        phi1 = phi1 + 1;
+    }
+    found
 }
 
 @pure @determinism
-func eval_omega_4d(path1: i64, path2: i64, packed_ab: i64, packed_cd: i64) -> i64 {
-    let a = (packed_ab / 100) - 10;
-    let b = (packed_ab % 100) - 10;
-    let coupling = packed_cd / 1000;
-    let d = (packed_cd % 1000) - 100;
-    let mut res = (a * path1) + (b * path2) + d;
-    if coupling == 1 { res = (path1 * path2) + d; }
-    res
+func search_additive_4d(w1: i64, w2: i64, w3: i64) -> i64 {
+    let mut found = 0;
+    let mut phi1 = 1;
+    while phi1 <= 8 {
+        let mut psi1 = 1;
+        while psi1 <= 8 {
+            let p1_1 = apply_psi(psi1, reduce_4d_direct(phi1, 11, 11), 3);
+            let p1_2 = apply_psi(psi1, reduce_4d_direct(phi1, 21, 12), 3);
+            let p1_3 = apply_psi(psi1, reduce_4d_direct(phi1, 12, 31), 3);
+
+            let mut phi2 = 1;
+            while phi2 <= 8 {
+                let mut psi2 = 1;
+                while psi2 <= 8 {
+                    let p2_1 = apply_psi(psi2, reduce_4d_direct(phi2, 11, 11), 3);
+                    let d = w1 - ((2 * p1_1) + (3 * p2_1));
+                    if ((2 * p1_2) + (3 * apply_psi(psi2, reduce_4d_direct(phi2, 21, 12), 3)) + d) == w2 &&
+                       ((2 * p1_3) + (3 * apply_psi(psi2, reduce_4d_direct(phi2, 12, 31), 3)) + d) == w3 {
+                        found = (phi1 * 1000) + (psi1 * 100) + (phi2 * 10) + psi2;
+                    }
+                    psi2 = psi2 + 1;
+                }
+                phi2 = phi2 + 1;
+            }
+            psi1 = psi1 + 1;
+        }
+        phi1 = phi1 + 1;
+    }
+    found
 }
 
-
-@pure @determinism
-func compute_theorem_seal(phi1: i64, psi1: i64, phi2: i64, psi2: i64) -> i64 {
-    let mut h = 2166136261;
-    h = ((h ^ phi1) * 16777619) % 100000007;
-    h = ((h ^ psi1) * 16777619) % 100000007;
-    h = ((h ^ phi2) * 16777619) % 100000007;
-    h = ((h ^ psi2) * 16777619) % 100000007;
-    abs_i64(h)
-}
-func print_phi_label(phi: i64) -> i64 {
+func print_phi_name(phi: i64) -> i64 {
     if phi == 1 { println!("LinearSum(x+y+z+t)"); }
     if phi == 2 { println!("BilinearPair(xy+zt)"); }
     if phi == 3 { println!("HyperVolume(xyzt)"); }
@@ -179,104 +158,19 @@ func print_phi_label(phi: i64) -> i64 {
     if phi == 6 { println!("XorTorsion((x^y)+(z^t))"); }
     if phi == 7 { println!("ManhattanL1(|x-y|+|z-t|)"); }
     if phi == 8 { println!("MaxPool(max(x,y,z,t))"); }
-    if phi == 9 { println!("MinPool(min(x,y,z,t))"); }
-    if phi == 10 { println!("SpatialTemporalImpulse((x+y+z)*t)"); }
-    if phi == 11 { println!("VolumePlusTime(xyz+t)"); }
-    if phi == 12 { println!("WeightedTensor(x+2y+3z+4t)"); }
     0
 }
 
-func print_psi_label(psi: i64) -> i64 {
+func print_psi_name(psi: i64) -> i64 {
     if psi == 1 { println!("Identity(u)"); }
     if psi == 2 { println!("Quadratic(u^2)"); }
-    if psi == 3 { println!("BitShiftExp(2^u)"); }
-    if psi == 4 { println!("GaloisMod(u % k)"); }
-    if psi == 5 { println!("BitwiseXOR(u ^ k)"); }
-    if psi == 6 { println!("AbsManifold(|u - k|)"); }
-    if psi == 7 { println!("HarmonicCos(cos(u + k))"); }
-    if psi == 8 { println!("ShannonLog2(log2(u + k))"); }
-    if psi == 9 { println!("SublinearSqrt(sqrt(u + k))"); }
-    if psi == 10 { println!("RiemannPrime(p_u)"); }
-    if psi == 11 { println!("CatalanTree(C_u)"); }
-    if psi == 12 { println!("TernaryBitNet(sign(u - k))"); }
-    if psi == 13 { println!("NeuralReLU(max(0, u - k))"); }
-    if psi == 14 { println!("TriangularSum(u*(u+1)/2)"); }
+    if psi == 3 { println!("GaloisMod(u % 3)"); }
+    if psi == 4 { println!("BitwiseXOR(u ^ 3)"); }
+    if psi == 5 { println!("AbsManifold(|u - 3|)"); }
+    if psi == 6 { println!("RiemannPrime(p_u)"); }
+    if psi == 7 { println!("CatalanTree(C_u)"); }
+    if psi == 8 { println!("TernaryBitNet(sign(u - 3))"); }
     0
-}
-
-@pure @determinism
-func search_multiplicative_4d(w1: i64, w2: i64, w3: i64) -> i64 {
-    let q1 = pack_4d(1, 1, 1, 1);
-    let q2 = pack_4d(2, 1, 1, 2);
-    let q3 = pack_4d(1, 2, 3, 1);
-    let mut found_pack = 0;
-
-    let mut phi1 = 1;
-    while phi1 <= 12 {
-        let mut psi1 = 1;
-        while psi1 <= 14 {
-            let p1_1 = eval_single_path((phi1 * 100) + psi1, 3, q1);
-            let p1_2 = eval_single_path((phi1 * 100) + psi1, 3, q2);
-            let p1_3 = eval_single_path((phi1 * 100) + psi1, 3, q3);
-
-            let mut phi2 = 1;
-            while phi2 <= 6 {
-                let mut psi2 = 1;
-                while psi2 <= 12 {
-                    let p2_1 = eval_single_path((phi2 * 100) + psi2, 3, q1);
-                    let d = w1 - (p1_1 * p2_1);
-                    if ((p1_2 * eval_single_path((phi2 * 100) + psi2, 3, q2)) + d) == w2 &&
-                       ((p1_3 * eval_single_path((phi2 * 100) + psi2, 3, q3)) + d) == w3 {
-                        found_pack = (phi1 * 1000000) + (psi1 * 10000) + (phi2 * 100) + psi2;
-                    }
-                    psi2 = psi2 + 1;
-                }
-                phi2 = phi2 + 1;
-            }
-            psi1 = psi1 + 1;
-        }
-        phi1 = phi1 + 1;
-    }
-    found_pack
-}
-
-@pure @determinism
-func search_additive_4d(w1: i64, w2: i64, w3: i64) -> i64 {
-    let q1 = pack_4d(1, 1, 1, 1);
-    let q2 = pack_4d(2, 1, 1, 2);
-    let q3 = pack_4d(1, 2, 3, 1);
-    let mut found_pack = 0;
-
-    let mut phi1 = 1;
-    while phi1 <= 12 {
-        let mut psi1 = 1;
-        while psi1 <= 14 {
-            let p1_1 = eval_single_path((phi1 * 100) + psi1, 3, q1);
-            let p1_2 = eval_single_path((phi1 * 100) + psi1, 3, q2);
-            let p1_3 = eval_single_path((phi1 * 100) + psi1, 3, q3);
-
-            let mut phi2 = 1;
-            while phi2 <= 6 {
-                let mut psi2 = 1;
-                while psi2 <= 12 {
-                    let p2_1 = eval_single_path((phi2 * 100) + psi2, 3, q1);
-                    let p2_2 = eval_single_path((phi2 * 100) + psi2, 3, q2);
-                    let p2_3 = eval_single_path((phi2 * 100) + psi2, 3, q3);
-
-                    let d = w1 - ((2 * p1_1) + (3 * p2_1));
-                    if ((2 * p1_2) + (3 * p2_2) + d) == w2 &&
-                       ((2 * p1_3) + (3 * p2_3) + d) == w3 {
-                        found_pack = (phi1 * 1000000) + (psi1 * 10000) + (phi2 * 100) + psi2;
-                    }
-                    psi2 = psi2 + 1;
-                }
-                phi2 = phi2 + 1;
-            }
-            psi1 = psi1 + 1;
-        }
-        phi1 = phi1 + 1;
-    }
-    found_pack
 }
 
 func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64) -> i64 {
@@ -298,49 +192,31 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64) -> i64 {
     let mut bb = 1;
     if b_coup == 0 { ba = 2; bb = 3; }
 
-    let p1_init = eval_single_path(pack / 10000, 3, pack_4d(1, 1, 1, 1));
-    let p2_init = eval_single_path(pack % 10000, 3, pack_4d(1, 1, 1, 1));
+    let p1_init = apply_psi((pack / 100) % 10, reduce_4d_direct(pack / 1000, 11, 11), 3);
+    let p2_init = apply_psi(pack % 10, reduce_4d_direct((pack / 10) % 10, 11, 11), 3);
     let mut bd = w1 - ((ba * p1_init) + (bb * p2_init));
     if b_coup == 1 { bd = w1 - (p1_init * p2_init); }
 
-    let seal = compute_theorem_seal(pack / 1000000, (pack / 10000) % 100, (pack / 100) % 100, pack % 100);
     println!("=========================================================================");
     println!("=== LIGHTNING OMEGA-APEX 4D THEOREM & SILICON SYNTHESIS CERTIFICATE   ===");
     println!("=========================================================================");
-    println!("Cryptographic Theorem Seal (FNV-1a):"); println!(seal);
     if b_coup == 1 {
         println!("Topology Mode: NON-LINEAR MULTIPLICATIVE RESONANCE: Psi1(Phi1) * Psi2(Phi2) + d");
     } else {
         println!("Topology Mode: ADDITIVE DUAL-PATH TENSOR: a * Psi1(Phi1) + b * Psi2(Phi2) + d");
     }
 
-    println!("Path 1 Reducer (Phi1):"); print_phi_label(pack / 1000000);
-    println!("Path 1 Operator (Psi1):"); print_psi_label((pack / 10000) % 100);
-    println!("Path 2 Reducer (Phi2):"); print_phi_label((pack / 100) % 100);
-    println!("Path 2 Operator (Psi2):"); print_psi_label(pack % 100);
+    println!("Path 1 Reducer (Phi1):"); print_phi_name(pack / 1000);
+    println!("Path 1 Operator (Psi1):"); print_psi_name((pack / 100) % 10);
+    println!("Path 2 Reducer (Phi2):"); print_phi_name((pack / 10) % 10);
+    println!("Path 2 Operator (Psi2):"); print_psi_name(pack % 10);
     println!("Discovered Parameters [a, b, k, d]:");
     println!(ba + 0); println!(bb + 0); println!(3); println!(bd + 0);
 
-    let v_xy1 = eval_single_path(pack / 10000, 3, pack_4d(2, 1, 3, 2));
-    let v_xy2 = eval_single_path(pack % 10000, 3, pack_4d(2, 1, 3, 2));
-    let v_yx1 = eval_single_path(pack / 10000, 3, pack_4d(1, 2, 3, 2));
-    let v_yx2 = eval_single_path(pack % 10000, 3, pack_4d(1, 2, 3, 2));
-
-    let mut val_xy = (ba * v_xy1) + (bb * v_xy2) + bd;
-    let mut val_yx = (ba * v_yx1) + (bb * v_yx2) + bd;
-    if b_coup == 1 {
-        val_xy = (v_xy1 * v_xy2) + bd;
-        val_yx = (v_yx1 * v_yx2) + bd;
-    }
-
-    let mut sym_spatial = 0;
-    if val_xy == val_yx { sym_spatial = 1; }
-    println!("Spatial X-Y Exchange Symmetry (1=Proven, 0=Chiral):"); println!(sym_spatial);
-
-    let q5_1 = eval_single_path(pack / 10000, 3, pack_4d(3, 2, 1, 2));
-    let q5_2 = eval_single_path(pack % 10000, 3, pack_4d(3, 2, 1, 2));
-    let q7_1 = eval_single_path(pack / 10000, 3, pack_4d(3, 3, 3, 3));
-    let q7_2 = eval_single_path(pack % 10000, 3, pack_4d(3, 3, 3, 3));
+    let q5_1 = apply_psi((pack / 100) % 10, reduce_4d_direct(pack / 1000, 32, 12), 3);
+    let q5_2 = apply_psi(pack % 10, reduce_4d_direct((pack / 10) % 10, 32, 12), 3);
+    let q7_1 = apply_psi((pack / 100) % 10, reduce_4d_direct(pack / 1000, 33, 33), 3);
+    let q7_2 = apply_psi(pack % 10, reduce_4d_direct((pack / 10) % 10, 33, 33), 3);
 
     let mut p5 = (ba * q5_1) + (bb * q5_2) + bd;
     let mut p7 = (ba * q7_1) + (bb * q7_2) + bd;
