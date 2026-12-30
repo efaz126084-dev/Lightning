@@ -170,7 +170,7 @@ func compute_theorem_seal(phi1: i64, psi1: i64, phi2: i64, psi2: i64) -> i64 {
     h = ((h ^ psi2) * 16777619) % 1000000007;
     abs_i64(h)
 }
-func print_phi_label(phi: i64) {
+func print_phi_label(phi: i64) -> i64 {
     if phi == 1 { println!("LinearSum(x+y+z+t)"); }
     if phi == 2 { println!("BilinearPair(xy+zt)"); }
     if phi == 3 { println!("HyperVolume(xyzt)"); }
@@ -183,9 +183,10 @@ func print_phi_label(phi: i64) {
     if phi == 10 { println!("SpatialTemporalImpulse((x+y+z)*t)"); }
     if phi == 11 { println!("VolumePlusTime(xyz+t)"); }
     if phi == 12 { println!("WeightedTensor(x+2y+3z+4t)"); }
+    0
 }
 
-func print_psi_label(psi: i64) {
+func print_psi_label(psi: i64) -> i64 {
     if psi == 1 { println!("Identity(u)"); }
     if psi == 2 { println!("Quadratic(u^2)"); }
     if psi == 3 { println!("BitShiftExp(2^u)"); }
@@ -200,6 +201,7 @@ func print_psi_label(psi: i64) {
     if psi == 12 { println!("TernaryBitNet(sign(u - k))"); }
     if psi == 13 { println!("NeuralReLU(max(0, u - k))"); }
     if psi == 14 { println!("TriangularSum(u*(u+1)/2)"); }
+    0
 }
 
 // Helper 1: 4-Parameter Native-ABI Safe Multiplicative 4D Search
@@ -307,7 +309,7 @@ func search_additive_4d(pw12: i64, pw34: i64, k: i64) -> i64 {
     found_pack
 }
 
-func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) {
+func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) -> i64 {
     let pw12 = ((w1 + 5000) * 10000) + (w2 + 5000);
     let pw34 = ((w3 + 5000) * 10000) + (w4 + 5000);
     let mut b_coup = 0;
@@ -331,7 +333,7 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) {
 
     if pack == 0 {
         println!("No 4D law matched in search space.");
-        return;
+        return 0;
     }
 
     let mut ba = 1;
@@ -415,6 +417,7 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) {
         println!("  assign result = (a * psi1(phi1(x,y,z,t))) + (b * psi2(phi2(x,y,z,t))) + offset_d;");
     }
     println!("endmodule");
+    0
 }
 
 func main() {
