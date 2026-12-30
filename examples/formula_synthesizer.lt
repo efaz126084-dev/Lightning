@@ -153,8 +153,8 @@ func eval_single_path(phi: i64, psi: i64, k: i64, p4: i64) -> i64 {
 func eval_omega_4d(path1: i64, path2: i64, packed_ab: i64, packed_cd: i64) -> i64 {
     let a = (packed_ab / 100) - 10;
     let b = (packed_ab % 100) - 10;
-    let coupling = packed_cd / 10000;
-    let d = (packed_cd % 10000) - 5000;
+    let coupling = packed_cd / 1000;
+    let d = (packed_cd % 1000) - 100;
     let mut res = (a * path1) + (b * path2) + d;
     if coupling == 1 { res = (path1 * path2) + d; }
     res
@@ -164,10 +164,10 @@ func eval_omega_4d(path1: i64, path2: i64, packed_ab: i64, packed_cd: i64) -> i6
 @pure @determinism
 func compute_theorem_seal(phi1: i64, psi1: i64, phi2: i64, psi2: i64) -> i64 {
     let mut h = 2166136261;
-    h = ((h ^ phi1) * 16777619) % 1000000007;
-    h = ((h ^ psi1) * 16777619) % 1000000007;
-    h = ((h ^ phi2) * 16777619) % 1000000007;
-    h = ((h ^ psi2) * 16777619) % 1000000007;
+    h = ((h ^ phi1) * 16777619) % 100000007;
+    h = ((h ^ psi1) * 16777619) % 100000007;
+    h = ((h ^ phi2) * 16777619) % 100000007;
+    h = ((h ^ psi2) * 16777619) % 100000007;
     abs_i64(h)
 }
 func print_phi_label(phi: i64) -> i64 {
@@ -207,10 +207,10 @@ func print_psi_label(psi: i64) -> i64 {
 // Helper 1: 4-Parameter Native-ABI Safe Multiplicative 4D Search
 @pure @determinism
 func search_multiplicative_4d(pw12: i64, pw34: i64, k: i64) -> i64 {
-    let w1 = (pw12 / 10000) - 5000;
-    let w2 = (pw12 % 10000) - 5000;
-    let w3 = (pw34 / 10000) - 5000;
-    let w4 = (pw34 % 10000) - 5000;
+    let w1 = (pw12 / 1000) - 100;
+    let w2 = (pw12 % 1000) - 100;
+    let w3 = (pw34 / 1000) - 100;
+    let w4 = (pw34 % 1000) - 100;
 
     let q1 = pack_4d(1, 1, 1, 1);
     let q2 = pack_4d(2, 1, 1, 2);
@@ -236,7 +236,7 @@ func search_multiplicative_4d(pw12: i64, pw34: i64, k: i64) -> i64 {
                     if ((p1_2 * eval_single_path(phi2, psi2, k, q2)) + d) == w2 &&
                        ((p1_3 * eval_single_path(phi2, psi2, k, q3)) + d) == w3 &&
                        ((p1_4 * eval_single_path(phi2, psi2, k, q4)) + d) == w4 {
-                        found_pack = (phi1 * 1000000) + (psi1 * 10000) + (phi2 * 100) + psi2;
+                        found_pack = (phi1 * 100000) + (psi1 * 1000) + (phi2 * 100) + psi2;
                     }
                     psi2 = psi2 + 1;
                 }
@@ -252,10 +252,10 @@ func search_multiplicative_4d(pw12: i64, pw34: i64, k: i64) -> i64 {
 // Helper 2: 4-Parameter Native-ABI Safe Additive 4D Search
 @pure @determinism
 func search_additive_4d(pw12: i64, pw34: i64, k: i64) -> i64 {
-    let w1 = (pw12 / 10000) - 5000;
-    let w2 = (pw12 % 10000) - 5000;
-    let w3 = (pw34 / 10000) - 5000;
-    let w4 = (pw34 % 10000) - 5000;
+    let w1 = (pw12 / 1000) - 100;
+    let w2 = (pw12 % 1000) - 100;
+    let w3 = (pw34 / 1000) - 100;
+    let w4 = (pw34 % 1000) - 100;
 
     let q1 = pack_4d(1, 1, 1, 1);
     let q2 = pack_4d(2, 1, 1, 2);
@@ -291,7 +291,7 @@ func search_additive_4d(pw12: i64, pw34: i64, k: i64) -> i64 {
                                 if ((a * p1_2) + (b * p2_2) + d) == w2 &&
                                    ((a * p1_3) + (b * p2_3) + d) == w3 &&
                                    ((a * p1_4) + (b * p2_4) + d) == w4 {
-                                    found_pack = (phi1 * 1000000) + (psi1 * 10000) + (phi2 * 100) + psi2;
+                                    found_pack = (phi1 * 100000) + (psi1 * 1000) + (phi2 * 100) + psi2;
                                 }
                                 b = b + 1;
                             }
@@ -310,8 +310,8 @@ func search_additive_4d(pw12: i64, pw34: i64, k: i64) -> i64 {
 }
 
 func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) -> i64 {
-    let pw12 = ((w1 + 5000) * 10000) + (w2 + 5000);
-    let pw34 = ((w3 + 5000) * 10000) + (w4 + 5000);
+    let pw12 = ((w1 + 100) * 1000) + (w2 + 100);
+    let pw34 = ((w3 + 100) * 1000) + (w4 + 100);
     let mut b_coup = 0;
     let mut bk = 0;
     let mut pack = 0;
@@ -341,13 +341,13 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) -> i64 {
     if b_coup == 0 { ba = 2; bb = 3; }
 
     let bd = w1 - eval_omega_4d(
-        eval_single_path(pack / 1000000, (pack / 10000) % 100, bk + 0, pack_4d(1, 1, 1, 1)),
+        eval_single_path(pack / 100000, (pack / 1000) % 100, bk + 0, pack_4d(1, 1, 1, 1)),
         eval_single_path((pack / 100) % 100, pack % 100, bk + 0, pack_4d(1, 1, 1, 1)),
         ((ba + 10) * 100) + (bb + 10),
-        (b_coup * 10000) + 5000
+        (b_coup * 1000) + 100
     );
 
-    let seal = compute_theorem_seal(pack / 1000000, (pack / 10000) % 100, (pack / 100) % 100, pack % 100);
+    let seal = compute_theorem_seal(pack / 100000, (pack / 1000) % 100, (pack / 100) % 100, pack % 100);
     println!("=========================================================================");
     println!("=== LIGHTNING OMEGA-APEX 4D THEOREM & SILICON SYNTHESIS CERTIFICATE   ===");
     println!("=========================================================================");
@@ -358,52 +358,52 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) -> i64 {
         println!("Topology Mode: ADDITIVE DUAL-PATH TENSOR: a * Psi1(Phi1) + b * Psi2(Phi2) + d");
     }
 
-    println!("Path 1 Reducer (Phi1):"); print_phi_label(pack / 1000000);
-    println!("Path 1 Operator (Psi1):"); print_psi_label((pack / 10000) % 100);
+    println!("Path 1 Reducer (Phi1):"); print_phi_label(pack / 100000);
+    println!("Path 1 Operator (Psi1):"); print_psi_label((pack / 1000) % 100);
     println!("Path 2 Reducer (Phi2):"); print_phi_label((pack / 100) % 100);
     println!("Path 2 Operator (Psi2):"); print_psi_label(pack % 100);
     println!("Discovered Parameters [a, b, k, d]:");
     println!(ba + 0); println!(bb + 0); println!(bk + 0); println!(bd + 0);
 
     let v_xy = eval_omega_4d(
-        eval_single_path(pack / 1000000, (pack / 10000) % 100, bk + 0, pack_4d(2, 1, 3, 2)),
+        eval_single_path(pack / 100000, (pack / 1000) % 100, bk + 0, pack_4d(2, 1, 3, 2)),
         eval_single_path((pack / 100) % 100, pack % 100, bk + 0, pack_4d(2, 1, 3, 2)),
         ((ba + 10) * 100) + (bb + 10),
-        (b_coup * 10000) + (bd + 5000)
+        (b_coup * 1000) + (bd + 100)
     );
     let v_yx = eval_omega_4d(
-        eval_single_path(pack / 1000000, (pack / 10000) % 100, bk + 0, pack_4d(1, 2, 3, 2)),
+        eval_single_path(pack / 100000, (pack / 1000) % 100, bk + 0, pack_4d(1, 2, 3, 2)),
         eval_single_path((pack / 100) % 100, pack % 100, bk + 0, pack_4d(1, 2, 3, 2)),
         ((ba + 10) * 100) + (bb + 10),
-        (b_coup * 10000) + (bd + 5000)
+        (b_coup * 1000) + (bd + 100)
     );
     let mut sym_spatial = 0;
     if v_xy == v_yx { sym_spatial = 1; }
     println!("Spatial X-Y Exchange Symmetry (1=Proven, 0=Chiral):"); println!(sym_spatial);
 
     let p5 = eval_omega_4d(
-        eval_single_path(pack / 1000000, (pack / 10000) % 100, bk + 0, pack_4d(3, 2, 1, 2)),
+        eval_single_path(pack / 100000, (pack / 1000) % 100, bk + 0, pack_4d(3, 2, 1, 2)),
         eval_single_path((pack / 100) % 100, pack % 100, bk + 0, pack_4d(3, 2, 1, 2)),
         ((ba + 10) * 100) + (bb + 10),
-        (b_coup * 10000) + (bd + 5000)
+        (b_coup * 1000) + (bd + 100)
     );
     let p6 = eval_omega_4d(
-        eval_single_path(pack / 1000000, (pack / 10000) % 100, bk + 0, pack_4d(2, 3, 2, 1)),
+        eval_single_path(pack / 100000, (pack / 1000) % 100, bk + 0, pack_4d(2, 3, 2, 1)),
         eval_single_path((pack / 100) % 100, pack % 100, bk + 0, pack_4d(2, 3, 2, 1)),
         ((ba + 10) * 100) + (bb + 10),
-        (b_coup * 10000) + (bd + 5000)
+        (b_coup * 1000) + (bd + 100)
     );
     let p7 = eval_omega_4d(
-        eval_single_path(pack / 1000000, (pack / 10000) % 100, bk + 0, pack_4d(3, 3, 3, 3)),
+        eval_single_path(pack / 100000, (pack / 1000) % 100, bk + 0, pack_4d(3, 3, 3, 3)),
         eval_single_path((pack / 100) % 100, pack % 100, bk + 0, pack_4d(3, 3, 3, 3)),
         ((ba + 10) * 100) + (bb + 10),
-        (b_coup * 10000) + (bd + 5000)
+        (b_coup * 1000) + (bd + 100)
     );
     let p8 = eval_omega_4d(
-        eval_single_path(pack / 1000000, (pack / 10000) % 100, bk + 0, pack_4d(4, 2, 1, 3)),
+        eval_single_path(pack / 100000, (pack / 1000) % 100, bk + 0, pack_4d(4, 2, 1, 3)),
         eval_single_path((pack / 100) % 100, pack % 100, bk + 0, pack_4d(4, 2, 1, 3)),
         ((ba + 10) * 100) + (bb + 10),
-        (b_coup * 10000) + (bd + 5000)
+        (b_coup * 1000) + (bd + 100)
     );
 
     println!("4-Point Out-of-Sample Predictions [Q5, Q6, Q7, Q8]:");
