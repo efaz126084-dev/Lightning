@@ -102,44 +102,44 @@ func unpack_y(p: i64) -> i64 { (p / 65536) % 256 }
 func unpack_z(p: i64) -> i64 { (p / 256) % 256 }
 
 @pure @determinism
-func unpack_t(p: i64) -> i64 { p % 256 }
-@pure @determinism
+func unpack_t(p: i64) -> i64 { p % 256 @pure @determinism
 func reduce_4d_packed(phi: i64, p4: i64) -> i64 {
     let x = unpack_x(p4);
     let y = unpack_y(p4);
     let z = unpack_z(p4);
     let t = unpack_t(p4);
-
-    if phi == 1 { return x + y + z + t; }
-    if phi == 2 { return (x * y) + (z * t); }
-    if phi == 3 { return x * y * z * t; }
-    if phi == 4 { return (x * x) + (y * y) + (z * z) + (t * t); }
-    if phi == 5 { return (x * x) + (y * y) + (z * z) - (t * t); }
-    if phi == 6 { return bitwise_xor(x, y) + bitwise_xor(z, t); }
-    if phi == 7 { return abs_i64(x - y) + abs_i64(z - t); }
-    if phi == 8 { return max_i64(max_i64(x, y), max_i64(z, t)); }
-    if phi == 9 { return min_i64(min_i64(x, y), min_i64(z, t)); }
-    if phi == 10 { return (x + y + z) * t; }
-    if phi == 11 { return (x * y * z) + t; }
-    (x * 1) + (y * 2) + (z * 3) + (t * 4)
+    let mut res = (x * 1) + (y * 2) + (z * 3) + (t * 4);
+    if phi == 1 { res = x + y + z + t; }
+    if phi == 2 { res = (x * y) + (z * t); }
+    if phi == 3 { res = x * y * z * t; }
+    if phi == 4 { res = (x * x) + (y * y) + (z * z) + (t * t); }
+    if phi == 5 { res = (x * x) + (y * y) + (z * z) - (t * t); }
+    if phi == 6 { res = bitwise_xor(x, y) + bitwise_xor(z, t); }
+    if phi == 7 { res = abs_i64(x - y) + abs_i64(z - t); }
+    if phi == 8 { res = max_i64(max_i64(x, y), max_i64(z, t)); }
+    if phi == 9 { res = min_i64(min_i64(x, y), min_i64(z, t)); }
+    if phi == 10 { res = (x + y + z) * t; }
+    if phi == 11 { res = (x * y * z) + t; }
+    res
 }
 
 @pure @determinism
 func apply_psi(psi: i64, u: i64, k: i64) -> i64 {
-    if psi == 1 { return u; }
-    if psi == 2 { return u * u; }
-    if psi == 3 { return pow_i64(2, abs_i64(u) % 10); }
-    if psi == 4 { if k > 1 { return abs_i64(u) % k; } return 0; }
-    if psi == 5 { return bitwise_xor(u, k); }
-    if psi == 6 { return abs_i64(u - k); }
-    if psi == 7 { return discrete_cos(u + k); }
-    if psi == 8 { return int_log2(u + k); }
-    if psi == 9 { return int_sqrt(u + k); }
-    if psi == 10 { return nth_prime(u); }
-    if psi == 11 { return catalan_num(u); }
-    if psi == 12 { return ternary_sign(u - k); }
-    if psi == 13 { if (u - k) > 0 { return u - k; } return 0; }
-    (u * (u + 1)) / 2
+    let mut res = (u * (u + 1)) / 2;
+    if psi == 1 { res = u; }
+    if psi == 2 { res = u * u; }
+    if psi == 3 { res = pow_i64(2, abs_i64(u) % 10); }
+    if psi == 4 { if k > 1 { res = abs_i64(u) % k; } else { res = 0; } }
+    if psi == 5 { res = bitwise_xor(u, k); }
+    if psi == 6 { res = abs_i64(u - k); }
+    if psi == 7 { res = discrete_cos(u + k); }
+    if psi == 8 { res = int_log2(u + k); }
+    if psi == 9 { res = int_sqrt(u + k); }
+    if psi == 10 { res = nth_prime(u); }
+    if psi == 11 { res = catalan_num(u); }
+    if psi == 12 { res = ternary_sign(u - k); }
+    if psi == 13 { if (u - k) > 0 { res = u - k; } else { res = 0; } }
+    res
 }
 
 @pure @determinism
@@ -153,9 +153,11 @@ func eval_omega_4d(path1: i64, path2: i64, packed_ab: i64, packed_cd: i64) -> i6
     let b = (packed_ab % 100) - 10;
     let coupling = packed_cd / 10000;
     let d = (packed_cd % 10000) - 5000;
-    if coupling == 1 { return (path1 * path2) + d; }
-    (a * path1) + (b * path2) + d
+    let mut res = (a * path1) + (b * path2) + d;
+    if coupling == 1 { res = (path1 * path2) + d; }
+    res
 }
+
 
 @pure @determinism
 func compute_theorem_seal(phi1: i64, psi1: i64, phi2: i64, psi2: i64) -> i64 {
@@ -256,8 +258,8 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) {
                                         if abs_i64(b) > 1 { g = g + 4; }
                                         if g < min_gates {
                                             min_gates = g; found = 1; b_coup = 0;
-                                            b_phi1 = phi1; b_psi1 = psi1; ba = a;
-                                            b_phi2 = phi2; b_psi2 = psi2; bb = b;
+                                            b_phi1 = phi1; b_psi1 = psi1; ba = a + 0;
+                                            b_phi2 = phi2; b_psi2 = psi2; bb = b + 0;
                                             bk = k; bd = d_add;
                                         }
                                     }
@@ -300,16 +302,15 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) {
     println!(ba); println!(bb); println!(bk); println!(bd);
     println!("E-Graph Superoptimized Silicon Gate Cost:"); println!(min_gates);
 
-    let pab = ((ba + 10) * 100) + (bb + 10);
-    let pcd = (b_coup * 10000) + (bd + 5000);
+    
 
     let q_xy = pack_4d(2, 1, 3, 2);
     let q_yx = pack_4d(1, 2, 3, 2);
     let q_rev = pack_4d(2, 3, 1, 2);
 
-    let v_xy = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q_xy), eval_single_path(b_phi2, b_psi2, bk, q_xy), pab, pcd);
-    let v_yx = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q_yx), eval_single_path(b_phi2, b_psi2, bk, q_yx), pab, pcd);
-    let v_rev = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q_rev), eval_single_path(b_phi2, b_psi2, bk, q_rev), pab, pcd);
+    let v_xy = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q_xy), eval_single_path(b_phi2, b_psi2, bk, q_xy), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
+    let v_yx = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q_yx), eval_single_path(b_phi2, b_psi2, bk, q_yx), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
+    let v_rev = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q_rev), eval_single_path(b_phi2, b_psi2, bk, q_rev), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
 
     let mut sym_spatial = 0;
     if v_xy == v_yx { sym_spatial = 1; }
@@ -324,10 +325,10 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64, w4: i64) {
     let q7 = pack_4d(3, 3, 3, 3);
     let q8 = pack_4d(4, 2, 1, 3);
 
-    let p5 = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q5), eval_single_path(b_phi2, b_psi2, bk, q5), pab, pcd);
-    let p6 = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q6), eval_single_path(b_phi2, b_psi2, bk, q6), pab, pcd);
-    let p7 = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q7), eval_single_path(b_phi2, b_psi2, bk, q7), pab, pcd);
-    let p8 = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q8), eval_single_path(b_phi2, b_psi2, bk, q8), pab, pcd);
+    let p5 = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q5), eval_single_path(b_phi2, b_psi2, bk, q5), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
+    let p6 = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q6), eval_single_path(b_phi2, b_psi2, bk, q6), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
+    let p7 = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q7), eval_single_path(b_phi2, b_psi2, bk, q7), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
+    let p8 = eval_omega_4d(eval_single_path(b_phi1, b_psi1, bk, q8), eval_single_path(b_phi2, b_psi2, bk, q8), ((ba + 10) * 100) + (bb + 10), (b_coup * 10000) + (bd + 5000));
 
     println!("4-Point Out-of-Sample Predictions [Q5, Q6, Q7, Q8]:");
     println!(p5); println!(p6); println!(p7); println!(p8);
