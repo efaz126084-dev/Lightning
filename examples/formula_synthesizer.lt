@@ -42,8 +42,7 @@ func bitwise_xor(x: i64, y: i64) -> i64 {
     let mut a = abs_i64(x); let mut b = abs_i64(y);
     let mut res = 0; let mut bit = 1; let mut i = 0;
     while i < 8 {
-        let ba = a % 2; let bb = b % 2;
-        if ba != bb { res = res + bit; }
+        if ((a % 2) + (b % 2)) == 1 { res = res + bit; }
         a = a / 2; b = b / 2; bit = bit * 2; i = i + 1;
     }
     res
