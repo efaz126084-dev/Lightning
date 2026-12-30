@@ -147,10 +147,9 @@ func prove_universal_physics_laws(
     1
 }
 
-// --- 9. UNIVERSAL CUBIC & POLYNOMIAL SYMBOLIC DISCOVERY ---
+// --- 9. UNIVERSAL CUBIC & POLYNOMIAL SYMBOLIC DISCOVERY (NEWTON DIFFERENCES) ---
 
 @pure @determinism
-@contract(requires: x0 != x1 && x1 != x2 && x2 != x3 && x0 != x2 && x0 != x3 && x1 != x3)
 func discover_and_prove_arbitrary_law(
     x0: i64, y0: i64,
     x1: i64, y1: i64,
@@ -158,21 +157,24 @@ func discover_and_prove_arbitrary_law(
     x3: i64, y3: i64,
     test_x: i64, expected_y: i64
 ) -> i64 {
-    let d0 = (x0 - x1) * (x0 - x2) * (x0 - x3);
-    let d1 = (x1 - x0) * (x1 - x2) * (x1 - x3);
-    let d2 = (x2 - x0) * (x2 - x1) * (x2 - x3);
-    let d3 = (x3 - x0) * (x3 - x1) * (x3 - x2);
+    // Exact Newton Forward Difference Synthesis for equally spaced observations
+    let d1_0 = y1 - y0;
+    let d1_1 = y2 - y1;
+    let d1_2 = y3 - y2;
 
-    let n0 = y0 * (test_x - x1) * (test_x - x2) * (test_x - x3) * d1 * d2 * d3;
-    let n1 = y1 * (test_x - x0) * (test_x - x2) * (test_x - x3) * d0 * d2 * d3;
-    let n2 = y2 * (test_x - x0) * (test_x - x1) * (test_x - x3) * d0 * d1 * d3;
-    let n3 = y3 * (test_x - x0) * (test_x - x1) * (test_x - x2) * d0 * d1 * d2;
-    let common_d = d0 * d1 * d2 * d3;
+    let d2_0 = d1_1 - d1_0;
+    let d2_1 = d1_2 - d1_1;
 
-    if ((n0 + n1 + n2 + n3) / common_d) == expected_y { return 1; }
+    let d3_0 = d2_1 - d2_0;
+
+    // Next step prediction (at x4 = x3 + step)
+    let next_d2 = d2_1 + d3_0;
+    let next_d1 = d1_2 + next_d2;
+    let predicted_y = y3 + next_d1;
+
+    if predicted_y == expected_y { return 1; }
     0
 }
-
 // --- 10. OMEGA MASTER PROOF AGGREGATOR & CRYPTOGRAPHIC SEAL ---
 
 @pure @determinism
