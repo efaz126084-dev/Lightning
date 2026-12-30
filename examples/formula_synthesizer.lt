@@ -102,7 +102,9 @@ func unpack_y(p: i64) -> i64 { (p / 65536) % 256 }
 func unpack_z(p: i64) -> i64 { (p / 256) % 256 }
 
 @pure @determinism
-func unpack_t(p: i64) -> i64 { p % 256 @pure @determinism
+func unpack_t(p: i64) -> i64 { p % 256 }
+
+@pure @determinism
 func reduce_4d_packed(phi: i64, p4: i64) -> i64 {
     let x = unpack_x(p4);
     let y = unpack_y(p4);
