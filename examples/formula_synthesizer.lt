@@ -145,8 +145,8 @@ func apply_psi(psi: i64, u: i64, k: i64) -> i64 {
 }
 
 @pure @determinism
-func eval_single_path(phi: i64, psi: i64, k: i64, p4: i64) -> i64 {
-    apply_psi(psi, reduce_4d_packed(phi, p4), k)
+func eval_single_path(phi_psi: i64, k: i64, p4: i64) -> i64 {
+    apply_psi(phi_psi % 100, reduce_4d_packed(phi_psi / 100, p4), k)
 }
 
 @pure @determinism
@@ -215,18 +215,18 @@ func search_multiplicative_4d(w1: i64, w2: i64, w3: i64) -> i64 {
     while phi1 <= 12 {
         let mut psi1 = 1;
         while psi1 <= 14 {
-            let p1_1 = eval_single_path(phi1, psi1, 3, q1);
-            let p1_2 = eval_single_path(phi1, psi1, 3, q2);
-            let p1_3 = eval_single_path(phi1, psi1, 3, q3);
+            let p1_1 = eval_single_path((phi1 * 100) + psi1, 3, q1);
+            let p1_2 = eval_single_path((phi1 * 100) + psi1, 3, q2);
+            let p1_3 = eval_single_path((phi1 * 100) + psi1, 3, q3);
 
             let mut phi2 = 1;
             while phi2 <= 6 {
                 let mut psi2 = 1;
                 while psi2 <= 12 {
-                    let p2_1 = eval_single_path(phi2, psi2, 3, q1);
+                    let p2_1 = eval_single_path((phi2 * 100) + psi2, 3, q1);
                     let d = w1 - (p1_1 * p2_1);
-                    if ((p1_2 * eval_single_path(phi2, psi2, 3, q2)) + d) == w2 &&
-                       ((p1_3 * eval_single_path(phi2, psi2, 3, q3)) + d) == w3 {
+                    if ((p1_2 * eval_single_path((phi2 * 100) + psi2, 3, q2)) + d) == w2 &&
+                       ((p1_3 * eval_single_path((phi2 * 100) + psi2, 3, q3)) + d) == w3 {
                         found_pack = (phi1 * 1000000) + (psi1 * 10000) + (phi2 * 100) + psi2;
                     }
                     psi2 = psi2 + 1;
@@ -251,17 +251,17 @@ func search_additive_4d(w1: i64, w2: i64, w3: i64) -> i64 {
     while phi1 <= 12 {
         let mut psi1 = 1;
         while psi1 <= 14 {
-            let p1_1 = eval_single_path(phi1, psi1, 3, q1);
-            let p1_2 = eval_single_path(phi1, psi1, 3, q2);
-            let p1_3 = eval_single_path(phi1, psi1, 3, q3);
+            let p1_1 = eval_single_path((phi1 * 100) + psi1, 3, q1);
+            let p1_2 = eval_single_path((phi1 * 100) + psi1, 3, q2);
+            let p1_3 = eval_single_path((phi1 * 100) + psi1, 3, q3);
 
             let mut phi2 = 1;
             while phi2 <= 6 {
                 let mut psi2 = 1;
                 while psi2 <= 12 {
-                    let p2_1 = eval_single_path(phi2, psi2, 3, q1);
-                    let p2_2 = eval_single_path(phi2, psi2, 3, q2);
-                    let p2_3 = eval_single_path(phi2, psi2, 3, q3);
+                    let p2_1 = eval_single_path((phi2 * 100) + psi2, 3, q1);
+                    let p2_2 = eval_single_path((phi2 * 100) + psi2, 3, q2);
+                    let p2_3 = eval_single_path((phi2 * 100) + psi2, 3, q3);
 
                     let d = w1 - ((2 * p1_1) + (3 * p2_1));
                     if ((2 * p1_2) + (3 * p2_2) + d) == w2 &&
@@ -298,8 +298,8 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64) -> i64 {
     let mut bb = 1;
     if b_coup == 0 { ba = 2; bb = 3; }
 
-    let p1_init = eval_single_path(pack / 1000000, (pack / 10000) % 100, 3, pack_4d(1, 1, 1, 1));
-    let p2_init = eval_single_path((pack / 100) % 100, pack % 100, 3, pack_4d(1, 1, 1, 1));
+    let p1_init = eval_single_path(pack / 10000, 3, pack_4d(1, 1, 1, 1));
+    let p2_init = eval_single_path(pack % 10000, 3, pack_4d(1, 1, 1, 1));
     let mut bd = w1 - ((ba * p1_init) + (bb * p2_init));
     if b_coup == 1 { bd = w1 - (p1_init * p2_init); }
 
@@ -321,10 +321,10 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64) -> i64 {
     println!("Discovered Parameters [a, b, k, d]:");
     println!(ba + 0); println!(bb + 0); println!(3); println!(bd + 0);
 
-    let v_xy1 = eval_single_path(pack / 1000000, (pack / 10000) % 100, 3, pack_4d(2, 1, 3, 2));
-    let v_xy2 = eval_single_path((pack / 100) % 100, pack % 100, 3, pack_4d(2, 1, 3, 2));
-    let v_yx1 = eval_single_path(pack / 1000000, (pack / 10000) % 100, 3, pack_4d(1, 2, 3, 2));
-    let v_yx2 = eval_single_path((pack / 100) % 100, pack % 100, 3, pack_4d(1, 2, 3, 2));
+    let v_xy1 = eval_single_path(pack / 10000, 3, pack_4d(2, 1, 3, 2));
+    let v_xy2 = eval_single_path(pack % 10000, 3, pack_4d(2, 1, 3, 2));
+    let v_yx1 = eval_single_path(pack / 10000, 3, pack_4d(1, 2, 3, 2));
+    let v_yx2 = eval_single_path(pack % 10000, 3, pack_4d(1, 2, 3, 2));
 
     let mut val_xy = (ba * v_xy1) + (bb * v_xy2) + bd;
     let mut val_yx = (ba * v_yx1) + (bb * v_yx2) + bd;
@@ -337,10 +337,10 @@ func synthesize_omega_final_4d(w1: i64, w2: i64, w3: i64) -> i64 {
     if val_xy == val_yx { sym_spatial = 1; }
     println!("Spatial X-Y Exchange Symmetry (1=Proven, 0=Chiral):"); println!(sym_spatial);
 
-    let q5_1 = eval_single_path(pack / 1000000, (pack / 10000) % 100, 3, pack_4d(3, 2, 1, 2));
-    let q5_2 = eval_single_path((pack / 100) % 100, pack % 100, 3, pack_4d(3, 2, 1, 2));
-    let q7_1 = eval_single_path(pack / 1000000, (pack / 10000) % 100, 3, pack_4d(3, 3, 3, 3));
-    let q7_2 = eval_single_path((pack / 100) % 100, pack % 100, 3, pack_4d(3, 3, 3, 3));
+    let q5_1 = eval_single_path(pack / 10000, 3, pack_4d(3, 2, 1, 2));
+    let q5_2 = eval_single_path(pack % 10000, 3, pack_4d(3, 2, 1, 2));
+    let q7_1 = eval_single_path(pack / 10000, 3, pack_4d(3, 3, 3, 3));
+    let q7_2 = eval_single_path(pack % 10000, 3, pack_4d(3, 3, 3, 3));
 
     let mut p5 = (ba * q5_1) + (bb * q5_2) + bd;
     let mut p7 = (ba * q7_1) + (bb * q7_2) + bd;
