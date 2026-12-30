@@ -35,18 +35,17 @@ func catalan_num(x: i64) -> i64 {
     if n == 4 { return 14; }
     if n == 5 { return 42; }
     132
+}@pure @determinism
+func bitwise_xor(x: i64, y: i64) -> i64 {
+    let a = abs_i64(x); let b = abs_i64(y);
+    let b0 = ((a % 2) + (b % 2)) % 2;
+    let b1 = (((a / 2) % 2) + ((b / 2) % 2)) % 2;
+    let b2 = (((a / 4) % 2) + ((b / 4) % 2)) % 2;
+    let b3 = (((a / 8) % 2) + ((b / 8) % 2)) % 2;
+    b0 + (b1 * 2) + (b2 * 4) + (b3 * 8)
 }
 
-@pure @determinism
-func bitwise_xor(x: i64, y: i64) -> i64 {
-    let mut a = abs_i64(x); let mut b = abs_i64(y);
-    let mut res = 0; let mut bit = 1; let mut i = 0;
-    while i < 8 {
-        if ((a % 2) + (b % 2)) == 1 { res = res + bit; }
-        a = a / 2; b = b / 2; bit = bit * 2; i = i + 1;
-    }
-    res
-}
+
 
 @pure @determinism
 func ternary_sign(v: i64) -> i64 {
