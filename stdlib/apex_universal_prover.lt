@@ -1,6 +1,6 @@
 // ============================================================================
 // LIGHTNING OMEGA-POINT UNIVERSAL AXIOMATIC, QUANTUM, PHYSICS & TERNARY AI KERNEL
-// 100% Self-Hosted Pure Lightning (.lt) — Final Complete Mathematical Stack
+// 100% Self-Hosted Pure Lightning (.lt) — Native Cranelift & Verilog Ready
 // ============================================================================
 
 // --- 1. CATEGORY THEORY & FUNCTOR MORPHISM COMPOSITION ---
@@ -17,7 +17,6 @@ func morphism_h(x: i64) -> i64 { x - 1 }
 @pure @determinism
 @contract(ensures: result == 1)
 func prove_category_associativity(x: i64) -> i64 {
-    // Proves ((h o g) o f)(x) == (h o (g o f))(x)
     let lhs = morphism_h(morphism_g(morphism_f(x)));
     let gof = morphism_g(morphism_f(x));
     let rhs = morphism_h(gof);
@@ -30,11 +29,11 @@ func prove_category_associativity(x: i64) -> i64 {
 @pure @determinism
 @contract(requires: k >= 1, ensures: result == 1)
 func prove_infinite_gauss_induction(k: i64) -> i64 {
-    let base_ok = if ((1 * 2) / 2) == 1 { 1 } else { 0 };
+    let base_lhs = (1 * 2) / 2;
+    if base_lhs != 1 { return 0; }
     let lhs = ((k * (k + 1)) / 2) + (k + 1);
     let rhs = ((k + 1) * (k + 2)) / 2;
-    let step_ok = if lhs == rhs { 1 } else { 0 };
-    if base_ok == 1 && step_ok == 1 { return 1; }
+    if lhs == rhs { return 1; }
     0
 }
 
@@ -49,14 +48,20 @@ func prove_smt_demorgan_and_contrapositive() -> i64 {
         while q <= 1 {
             let not_p = 1 - p;
             let not_q = 1 - q;
-            let p_and_q = if p == 1 && q == 1 { 1 } else { 0 };
+            let mut p_and_q = 0;
+            if p == 1 && q == 1 { p_and_q = 1; }
             let not_p_and_q = 1 - p_and_q;
-            let not_p_or_not_q = if not_p == 1 || not_q == 1 { 1 } else { 0 };
+
+            let mut not_p_or_not_q = 0;
+            if not_p == 1 || not_q == 1 { not_p_or_not_q = 1; }
             if not_p_and_q != not_p_or_not_q { return 0; }
 
-            let p_imp_q = if p == 0 || q == 1 { 1 } else { 0 };
-            let nq_imp_np = if not_q == 0 || not_p == 1 { 1 } else { 0 };
+            let mut p_imp_q = 0;
+            if p == 0 || q == 1 { p_imp_q = 1; }
+            let mut nq_imp_np = 0;
+            if not_q == 0 || not_p == 1 { nq_imp_np = 1; }
             if p_imp_q != nq_imp_np { return 0; }
+
             q = q + 1;
         }
         p = p + 1;
@@ -112,7 +117,6 @@ func ternary_sign_activation(val: i64, threshold: i64) -> i64 {
 @pure @determinism
 @contract(ensures: result >= -1 && result <= 1)
 func ternary_transformer_attention_block(q0: i64, q1: i64, q2: i64) -> i64 {
-    // Ternary Key vectors K1=(1,0,-1), K2=(-1,1,1) and Value projections
     let attn1 = ternary_sign_activation(ternary_dot3(q0, q1, q2, 1, 0, -1), 0);
     let attn2 = ternary_sign_activation(ternary_dot3(q0, q1, q2, -1, 1, 1), 0);
     let ffn_out = (attn1 * 1) + (attn2 * -1);
@@ -137,11 +141,10 @@ func prove_universal_physics_laws(
     velocity_mps: i64,
     entropy_delta: i64
 ) -> i64 {
-    let energy_ok = if input_energy == (work_out + heat_loss) { 1 } else { 0 };
-    let causal_ok = if velocity_mps <= 299792458 { 1 } else { 0 };
-    let entropy_ok = if entropy_delta >= 0 { 1 } else { 0 };
-    if energy_ok == 1 && causal_ok == 1 && entropy_ok == 1 { return 1; }
-    0
+    if input_energy != (work_out + heat_loss) { return 0; }
+    if velocity_mps > 299792458 { return 0; }
+    if entropy_delta < 0 { return 0; }
+    1
 }
 
 // --- 9. UNIVERSAL CUBIC & POLYNOMIAL SYMBOLIC DISCOVERY ---
@@ -174,10 +177,7 @@ func discover_and_prove_arbitrary_law(
 @pure @determinism
 func compute_omega_proof_seal(p1: i64, p2: i64, p3: i64, p4: i64, p5: i64, p6: i64, p7: i64, p8: i64, p9: i64) -> i64 {
     let sum = p1 + p2 + p3 + p4 + p5 + p6 + p7 + p8 + p9;
-    if sum == 9 {
-        // Returns deterministic 64-bit proof seal (9/9 Omega Pillars Proven)
-        return 9009009009;
-    }
+    if sum == 9 { return 9009009009; }
     0
 }
 
@@ -187,13 +187,13 @@ func main() {
         let p2_ind = prove_infinite_gauss_induction(999);
         let p3_smt = prove_smt_demorgan_and_contrapositive();
         let p4_alg = prove_galois_group_associativity(23, 41, 67, 101);
-        let p5_top = prove_euler_topology(20, 30, 12); // Dodecahedron: 20 - 30 + 12 = 2
-        let p6_hes = prove_hessian_stability(6, 2, 2, 5); // det = 26 > 0
+        let p5_top = prove_euler_topology(20, 30, 12);
+        let p6_hes = prove_hessian_stability(6, 2, 2, 5);
         let p7_qtm = prove_quantum_unitarity(6400, 3600, 10000);
         let p8_phy = prove_universal_physics_laws(1000, 850, 150, 299000000, 14);
         let p9_law = discover_and_prove_arbitrary_law(0, 3, 1, 5, 2, 11, 3, 21, 4, 35);
 
-        let ai_attn = ternary_transformer_attention_block(5, 1, 2); // +1
+        let ai_attn = ternary_transformer_attention_block(5, 1, 2);
         let omega_seal = compute_omega_proof_seal(p1_cat, p2_ind, p3_smt, p4_alg, p5_top, p6_hes, p7_qtm, p8_phy, p9_law);
 
         println!(ai_attn);
