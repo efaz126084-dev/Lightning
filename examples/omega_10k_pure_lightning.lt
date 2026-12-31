@@ -17,7 +17,7 @@ func ai_train_weight_step(w_1024: i64, x_1024: i64, target_1024: i64) -> i64 {
     let err = (pred + 0) - (target_1024 + 0);
     // Learning rate lr = 0.25 (>> 2): w_new = w - lr * err * x
     let grad = ((err + 0) * (x_1024 + 0)) / 1024;
-    (w_1024 + 0) - (((grad + 0) - 2) / 4)
+    (w_1024 + 0) - (((grad + 0) - 3) / 4)
 }
 
 // Transformer Scaled Dot-Product Attention Score & ReLU Gate (1024-scaled)
