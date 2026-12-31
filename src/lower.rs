@@ -468,7 +468,7 @@ fn widen_int_ty_for_value(want: Ty, v: i64) -> Ty {
     if fits(want) {
         return want;
     }
-    for cand in [Ty::I32, Ty::I64] {
+    for cand in [Ty::I64, Ty::I32] {
         if fits(cand) {
             return cand;
         }
@@ -1630,7 +1630,7 @@ fn lower_stmt_inner(
             pos = skip_decl_annotations(toks, pos);
         }
         // `let x = expr` without annotation: type follows the RHS value.
-        let mut ty = decl_ty.unwrap_or(Ty::I32);
+        let mut ty = decl_ty.unwrap_or(Ty::I64);
         if toks.get(pos).map(|x| x.text.as_str()) == Some("=") {
             pos += 1;
             // lambda binding `let f = |x: T| expr;` -- registered for
@@ -1640,9 +1640,9 @@ fn lower_stmt_inner(
                 l.lambdas.insert(name.clone(), (params, body));
                 // Scalar shadow slot so later reads of the name still
                 // resolve (zero constant; calls intercept before reads).
-                let slot = l.slot(&name, Ty::I32);
-                let z = l.fresh_const_int(Ty::I32, 0);
-                l.write_slot(slot, Ty::I32, z);
+                let slot = l.slot(&name, Ty::I64);
+                let z = l.fresh_const_int(Ty::I64, 0);
+                l.write_slot(slot, Ty::I64, z);
                 l.vars.insert(name, slot);
                 pos = np;
                 if toks.get(pos).map(|x| x.text.as_str()) == Some(";") {
