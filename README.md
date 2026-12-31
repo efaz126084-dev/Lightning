@@ -39,7 +39,7 @@ func main() {
 
 ### Verified Neuro-Symbolic AI & Compile-Time Contract Prover
 
-Lightning combines native tensor execution (	tensor_new, gpu_adamw_step, gpu_cross_entropy_loss) with compile-time static contract proving (@contract) and actionable diagnostics:
+Lightning combines native tensor execution (	ttensor_new, gpu_adamw_step, gpu_cross_entropy_loss) with compile-time static contract proving (@contract) and actionable diagnostics:
 
 ```rust
 @pure @determinism
@@ -71,3 +71,11 @@ Lightning includes complete, zero-GC examples written purely in `.lt` that compi
 * **[examples/formula_synthesizer.lt](examples/formula_synthesizer.lt):** 4D hyper-tensor program synthesizer that discovers closed-form algebraic and bitwise laws from sparse observations and emits combinational Verilog RTL modules.
 * **[examples/symbolic_infinite_prover.lt](examples/symbolic_infinite_prover.lt):** Self-hosted symbolic algebra and formal verification kernel featuring Robinson resolution refutation, Extended Euclidean Bezout number-theory certificates, Sturm real-root isolation, and compile-time `@contract` verification.
 * **[RESEARCH_NOTE.md](RESEARCH_NOTE.md):** Technical note detailing 4D symbolic formula discovery and direct hardware synthesis.
+
+### Omega-Final Self-Hosted AI, Quantum, 12.8T Photonic & Silicon RTL Modules
+
+Lightning includes complete, zero-GC, pure `.lt` modules that compile to native machine code (`--turbo` C23/SIMD) and synthesize directly into zero-warning Verilog RTL:
+
+* **[stdlib/omega_10k_core.lt](stdlib/omega_10k_core.lt) & [examples/omega_10k_pure_lightning.lt](examples/omega_10k_pure_lightning.lt):** Unified pure-Lightning kernel featuring online gradient-descent neural weight learning (`ai_train_weight_step`), `@contract`-verified safety guards, 1024-scaled complex/quantum teleportation & Grover search, BitNet 1.58-bit ternary AI, post-quantum Kyber NTT, and a 2,000,000-op nanosecond benchmark.
+* **[verilog/silicon_ai_photonic_soc.v](verilog/silicon_ai_photonic_soc.v):** Zero-warning, clock-synchronous Verilog RTL hardware module synthesized directly via `lightning emit-verilog`, combining a 12.8T photonic port router, BitNet ternary MAC, and Kyber lattice NTT unit.
+* **[examples/formula_synthesizer.lt](examples/formula_synthesizer.lt) & [examples/symbolic_infinite_prover.lt](examples/symbolic_infinite_prover.lt):** Self-hosted 4D symbolic program synthesis and formal theorem proving kernels.

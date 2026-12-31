@@ -7,3 +7,19 @@ Use `func`, `let`, `let mut`, `region`, `@pure`, `@contract`, `@determinism`. CL
 ## Dynamic Compile-Time Contract Prover & Neuro-Symbolic AI
 - lightning check statically evaluates constant @contract(requires: ...) preconditions and prints exact evaluated values with = help: diagnostics.
 - See examples/neuro_symbolic_self_learning.lt for native 	ensor_new + gpu_adamw_step + @contract safety verification.
+
+## Omega-Final Pure-Lightning Modules & Verilog RTL Synthesis (v1.0+)
+
+### Standard Pure-Lightning Core (`stdlib/omega_10k_core.lt`)
+- `ai_train_weight_step(w_1024, x_1024, target_1024) -> i64`: Fixed-point online gradient descent weight update step.
+- `ai_attention_relu(q_1024, k_1024, v_1024) -> i64`: Scaled dot-product attention with ReLU activation.
+- `ai_symbolic_safety_guard(ai_pred, min_safe, max_safe) -> i64`: `@contract`-verified clamping guard proven at compile time by `lightning check`.
+- `c_pack(re, im)`, `c_re(z)`, `c_im(z)`, `c_mul_fast(z1, z2)`, `c_norm_sq_fast(z)`: 1024-scaled fixed-point complex field operations.
+- `quantum_teleport_fast(alpha_in, beta_in, meas_bits)` & `grover_amplify_fast(target_idx)`: Unitary quantum state teleportation and amplitude amplification.
+- `net12800g_photonic_switch_fast(flow_id, port_mask)` & `kyber_lattice_ntt_fast(a, b, omega)`: Deterministic routing and post-quantum lattice butterfly primitives.
+
+### Zero-Warning Silicon RTL Synthesis (`lightning emit-verilog`)
+Mark pure hardware functions with `@pure @determinism` (avoiding I/O like `println!` or `clock_ns()`) and run:
+```bash
+lightning emit-verilog silicon_ai_photonic_soc.lt > verilog/silicon_ai_photonic_soc.v
+```
