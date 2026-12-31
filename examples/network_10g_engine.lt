@@ -95,8 +95,8 @@ func run_10g_switch_benchmark() -> i64 {
     if elapsed_ns <= 0 { elapsed_ns = 1000000; }
 
     // Effective Throughput in Mbps = (total_bytes * 8 * 1000) / elapsed_ns
-    let total_bits = (total_bytes + 0) * 8;
-    let throughput_mbps = (total_bits * 1000) / elapsed_ns;
+    let elapsed_us = elapsed_ns / 1000;
+    let throughput_mbps = ((total_bytes + 0) * 8) / elapsed_us;
 
     println!("-------------------------------------------------------------------------");
     println!("2. [1,000,000-Packet (1.5 GB) 10G Line-Rate Benchmark]");
