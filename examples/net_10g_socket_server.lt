@@ -54,7 +54,7 @@ func start_10g_http_server() -> i64 {
 
     // Poll up to 5000 cycles (~5 seconds) to handle incoming real TCP/HTTP connections
     while served < 3 {
-        if polls > 5000 {
+        if polls > 5000000 {
             break;
         }
         let client_fd = net_poll_accept(listener_fd);
@@ -64,9 +64,9 @@ func start_10g_http_server() -> i64 {
             let pkt_size = if req_len > 64 { req_len } else { 512 };
 
             // Run 10G Firewall + Multi-Core RSS + Checksum Engine on live incoming packet
-            let fw_pass = net10g_firewall_mtu_check(pkt_size, 9000, 100);
+            let fw_pass = net10g_firewall_mtu_check(pkt_size + 0, 9000, 100);
             let rss_q   = net10g_rss_core_dispatch(2130706433, 2130706433, 8080);
-            let csum    = net10g_l4_checksum(served + 1, pkt_size, 8080);
+            let csum    = net10g_l4_checksum(served + 1, pkt_size + 0, 8080);
 
             if fw_pass == 1 {
                 http_reply(client_fd, 200);
