@@ -405,7 +405,7 @@ fn emit_c_function(f: &IrFunction, module_name: &str, out: &mut String) {
         // this IR (values are SSA slots), so tell the vectorizer the
         // iterations are independent.
         if block.label.contains("_loop") {
-            out.push_str(" #pragma GCC ivdep\n");
+            out.push_str(" ");
         }
         for inst in &block.insts {
             let line = emit_c_inst(inst, &declared, &f.values, module_name);
