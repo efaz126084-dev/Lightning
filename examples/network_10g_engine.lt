@@ -32,8 +32,9 @@ func net10g_rss_core_dispatch(src_ip: i64, dst_ip: i64, port_pair: i64) -> i64 {
     let mix1 = ((src_ip + 0) * 2654435761) / 65536;
     let mix2 = ((dst_ip + 0) * 2246822519) / 65536;
     let h = (mix1 + mix2 + (port_pair + 0)) % 8;
-    if h < 0 { return 0 - h; }
-    h
+    let mut res = h;
+    if res < 0 { res = 0 - res; }
+    res
 }
 
 // 3. Fast Packet Payload Integrity Checksum (L4 UDP/TCP Checksum Accelerator)
@@ -41,17 +42,17 @@ func net10g_rss_core_dispatch(src_ip: i64, dst_ip: i64, port_pair: i64) -> i64 {
 func net10g_l4_checksum(seq_num: i64, payload_word: i64, pkt_len: i64) -> i64 {
     let acc = ((seq_num + 0) * 31) + ((payload_word + 0) * 17) + (pkt_len + 0);
     let fold = ((acc / 65536) + (acc % 65536)) % 65535;
-    if fold < 0 { return 0 - fold; }
-    fold
+    let mut res = fold;
+    if res < 0 { res = 0 - res; }
+    res
 }
 
 // 4. Token-Bucket QoS Shaper: Ensures burst stays within 10Gbps SLA
 @pure @determinism
 func net10g_qos_token_consume(tokens: i64, pkt_bytes: i64) -> i64 {
-    if (tokens + 0) >= (pkt_bytes + 0) {
-        return (tokens + 0) - (pkt_bytes + 0);
-    }
-    tokens + 0
+    let mut rem = tokens + 0;
+    if rem >= (pkt_bytes + 0) { rem = rem - (pkt_bytes + 0); }
+    rem
 }
 
 // 5. Live 1,000,000-Packet 10G Line-Rate Switching Benchmark
