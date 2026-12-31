@@ -60,7 +60,7 @@ func start_10g_http_server() -> i64 {
         let client_fd = net_poll_accept(listener_fd);
         if client_fd > 0 {
             let t0 = clock_ns();
-            let req_len = http_read_req(client_fd);
+            let mut req_len = http_read_req(client_fd); let mut r_wait = 0; while req_len <= 0 { if r_wait > 2000 { break; } req_len = http_read_req(client_fd); r_wait = r_wait + 1; }
             let mut pkt_size = 512; if req_len > 64 { pkt_size = req_len; }
 
             // Run 10G Firewall + Multi-Core RSS + Checksum Engine on live incoming packet
