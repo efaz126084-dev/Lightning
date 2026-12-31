@@ -24,7 +24,7 @@ func ai_train_weight_step(w_1024: i64, x_1024: i64, target_1024: i64) -> i64 {
 @pure @determinism
 func ai_attention_relu(q_1024: i64, k_1024: i64, v_1024: i64) -> i64 {
     let score = ((q_1024 + 0) * (k_1024 + 0)) / 1024;
-    let act = if (score + 0) > 0 { score + 0 } else { 0 };
+    let mut act = 0; if (score + 0) > 0 { act = score + 0; }
     ((act + 0) * (v_1024 + 0)) / 1024
 }
 
@@ -89,10 +89,10 @@ func quantum_teleport_fast(alpha_in: i64, beta_in: i64, meas_bits: i64) -> i64 {
 @pure @determinism
 func grover_amplify_fast(target_idx: i64) -> i64 {
     let t = target_idx + 0;
-    let a0 = if t == 0 { -512 } else { 512 };
-    let a1 = if t == 1 { -512 } else { 512 };
-    let a2 = if t == 2 { -512 } else { 512 };
-    let a3 = if t == 3 { -512 } else { 512 };
+    let mut a0 = 512; if t == 0 { a0 = -512; }
+    let mut a1 = 512; if t == 1 { a1 = -512; }
+    let mut a2 = 512; if t == 2 { a2 = -512; }
+    let mut a3 = 512; if t == 3 { a3 = -512; }
     let mean = (a0 + a1 + a2 + a3) / 4;
     let mut amp = 0;
     if t == 0 { amp = (2 * mean) - a0; }
