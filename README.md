@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/efaz126084-dev/Lightning/actions/workflows/ci.yml/badge.svg)](https://github.com/efaz126084-dev/Lightning/actions/workflows/ci.yml) ![Version](https://img.shields.io/badge/version-v1.0.0--max--safety-blue) ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 
-**Lightning** is a statically typed systems, AI-compute, and hardware-description programming language written in Rust. Built as a fast-to-learn, zero-GC alternative to **Rust** and **C++**, Lightning provides deterministic memory safety without borrow-checker lifetime annotations (`'a`), proves mathematical contracts at compile time (`lightning prove`), compiles directly to native **Cranelift JIT** and **C23/SIMD (`--turbo`)**, and synthesizes deterministic functions straight into **Verilog RTL** (`lightning emit-verilog`).
+**Lightning** is a statically typed systems, AI-compute, and hardware-description programming language written in Rust. Built as a fast-to-learn, zero-GC alternative to **Rust** and **C++**, Lightning provides deterministic memory safety without borrow-checker lifetime annotations (`'a`), proves mathematical contracts at compile time (`lightning check`), compiles directly to native **Cranelift JIT** and **C23/SIMD (`--turbo`)**, and synthesizes deterministic functions straight into **Verilog RTL** (`lightning emit-verilog`).
 
 ### Lightning vs. Rust vs. C++
 
@@ -11,7 +11,7 @@
 | **Memory Safety & Zero-GC** | Manual `new`/`delete` | Borrow checker & lifetimes (`'a`) | **Lexical `region` arenas + `0xDEADBEEF` canaries (Zero-GC, no `'a`)** |
 | **Native Execution Speed** | AOT native | LLVM native | **Dual Cranelift JIT + auto-vectorized C23/SIMD (`--turbo`)** |
 | **Generics & Type System** | Templates | Monomorphized traits | **Zero-cost compound generics (`<T: Numeric + Comparable>`) + `struct`/`enum`/`match`** |
-| **Formal Math Proofs** | External tools | External tools (Kani/Creusot) | **Built-in `@pure`, `@contract` & `lightning prove` theorem prover** |
+| **Formal Math Proofs** | External tools | External tools (Kani/Creusot) | **Built-in `@pure`, `@contract` & `lightning check` theorem prover** |
 | **Silicon Chip Design (HDL)** | Not supported | Not supported | **Built-in `@pure @determinism` & `lightning emit-verilog` RTL output** |
 | **Embedded AI & Concurrency** | External libraries | External crates | **Built-in `128KB SWAR Ternary AI Core`, E-Graph optimizer & wait-free channels** |
 
@@ -39,7 +39,7 @@ func main() {
 
 ### Verified Neuro-Symbolic AI & Compile-Time Contract Prover
 
-Lightning combines native tensor execution (	ensor_new, gpu_adamw_step, gpu_cross_entropy_loss) with compile-time static contract proving (@contract) and actionable diagnostics:
+Lightning combines native tensor execution (	tensor_new, gpu_adamw_step, gpu_cross_entropy_loss) with compile-time static contract proving (@contract) and actionable diagnostics:
 
 ```rust
 @pure @determinism
@@ -63,3 +63,11 @@ Paste `https://raw.githubusercontent.com/efaz126084-dev/Lightning/main/llms-full
 
 ### Author
 Created by **Ifaz** (age 14), Bangladesh.
+
+### Verified Self-Hosted Symbolic Synthesis & Formal Verification Examples
+
+Lightning includes complete, zero-GC examples written purely in `.lt` that compile to native machine code and emit hardware-ready Verilog RTL:
+
+* **[examples/formula_synthesizer.lt](examples/formula_synthesizer.lt):** 4D hyper-tensor program synthesizer that discovers closed-form algebraic and bitwise laws from sparse observations and emits combinational Verilog RTL modules.
+* **[examples/symbolic_infinite_prover.lt](examples/symbolic_infinite_prover.lt):** Self-hosted symbolic algebra and formal verification kernel featuring Robinson resolution refutation, Extended Euclidean Bezout number-theory certificates, Sturm real-root isolation, and compile-time `@contract` verification.
+* **[RESEARCH_NOTE.md](RESEARCH_NOTE.md):** Technical note detailing 4D symbolic formula discovery and direct hardware synthesis.
