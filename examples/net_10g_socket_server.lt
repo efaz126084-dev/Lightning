@@ -47,7 +47,7 @@ func start_10g_http_server() -> i64 {
 
     let listener_fd = net_listen(8080);
     println!("Listening on 127.0.0.1:8080 | Socket FD:");
-    println!(listener_fd);
+    println!(listener_fd + 0); if (listener_fd + 0) <= 0 { println!("Socket bind failed"); return 1; }
 
     let mut served = 0;
     let mut polls = 0;
@@ -69,9 +69,9 @@ func start_10g_http_server() -> i64 {
             let csum    = net10g_l4_checksum(served + 1, pkt_size + 0, 8080);
 
             if fw_pass == 1 {
-                http_reply(client_fd, 200);
+                http_reply(client_fd, "Lightning 10G/400G Zero-GC Server OK");
             } else {
-                http_reply(client_fd, 403);
+                http_reply(client_fd, "Blocked by 10G Firewall");
             }
             net_close(client_fd);
 
